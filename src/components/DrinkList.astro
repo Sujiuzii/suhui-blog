@@ -1,0 +1,112 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content'
+import { Icon } from 'astro-icon/components'
+
+interface Props {
+	limit?: number
+	compact?: boolean
+}
+
+const { limit, compact = false } = Astro.props
+const allDrinks: CollectionEntry<'drinks'>[] = await getCollection('drinks', ({ data }) => {
+	return data.draft !== true
+})
+const sortedDrinks = allDrinks.sort((a, b) => {
+	return (b.data.pubDate?.valueOf() ?? 0) - (a.data.pubDate?.valueOf() ?? 0)
+})
+const entries = typeof limit === 'number' ? sortedDrinks.slice(0, limit) : sortedDrinks
+---
+
+<div class="grid lg:grid-cols-2 gap-6">
+	{entries.map((drink) => (
+		<article class="card space-y-6">
+			<header class="space-y-3">
+				<div class="flex items-start justify-between gap-4">
+					<div class="space-y-2">
+						<p class="text-sm text-secondary dark:text-secondary-dark">
+							{drink.data.location} / {drink.data.countryOrRegion}
+						</p>
+						<h3 class="text-2xl font-bold">
+							<a href={`/drinks/${drink.id}/`} class="text-foreground dark:text-foreground-dark hover:text-primary dark:hover:text-primary-dark no-underline">
+								{drink.data.title}
+							</a>
+						</h3>
+					</div>
+					<span class="tag-pill">
+						{drink.data.status === 'draft' ? '草稿' : '记录'}
+					</span>
+				</div>
+				<p class="text-secondary dark:text-secondary-dark">
+					<Icon name="mdi:glass-cocktail" class="w-5 h-5 inline mr-1 text-primary dark:text-primary-dark" aria-hidden="true" />
+					{drink.data.bar}
+				</p>
+			</header>
+
+			{!compact && drink.data.image && (
+				<img
+					src={drink.data.image}
+					alt={`${drink.data.title} 的照片`}
+					class="w-full aspect-video object-cover rounded-lg border border-border dark:border-border-dark"
+					loading="lazy"
+				/>
+			)}
+
+			<div class="space-y-3">
+				<h4 class="text-lg font-semibold">基酒 / 材料</h4>
+				<div class="flex flex-wrap gap-2">
+					{drink.data.baseSpirits.map((spirit) => (
+						<span class="tag-pill">{spirit}</span>
+					))}
+				</div>
+				<ul class="space-y-2 text-secondary dark:text-secondary-dark" role="list">
+					{drink.data.ingredients.map((ingredient) => (
+						<li class="flex justify-between gap-4 border-b border-border/40 dark:border-border-dark/40 pb-2">
+							<span>{ingredient.name}</span>
+							<span class="text-right">{ingredient.amount}</span>
+						</li>
+					))}
+				</ul>
+			</div>
+
+			{!compact && (
+				<>
+					<div class="space-y-3">
+						<h4 class="text-lg font-semibold">调制方法</h4>
+						<ol class="space-y-2 text-secondary dark:text-secondary-dark list-decimal list-inside">
+							{drink.data.method.map((step) => (
+								<li>{step}</li>
+							))}
+						</ol>
+					</div>
+
+					<div class="space-y-3">
+						<h4 class="text-lg font-semibold">风味 / 故事</h4>
+						<p class="text-secondary dark:text-secondary-dark leading-relaxed">
+							{drink.data.flavorNotes}
+						</p>
+						<a class="font-medium text-primary dark:text-primary-dark hover:text-accent dark:hover:text-accent-dark transition-colors" href={`/drinks/${drink.id}/`}>
+							阅读全文
+						</a>
+					</div>
+
+					<div class="space-y-3">
+						<h4 class="text-lg font-semibold">和酒保的对话</h4>
+						<ul class="space-y-2" role="list">
+							{drink.data.bartenderConversation.map((line) => (
+								<li class="text-secondary dark:text-secondary-dark leading-relaxed border-l-2 border-primary/40 dark:border-primary-dark/40 pl-3">
+									{line}
+								</li>
+							))}
+						</ul>
+					</div>
+				</>
+			)}
+
+			<div class="flex flex-wrap gap-2 pt-2">
+				{drink.data.tags.map((tag) => (
+					<span class="text-xs text-accent dark:text-accent-dark">#{tag}</span>
+				))}
+			</div>
+		</article>
+	))}
+</div>

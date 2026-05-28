@@ -1,0 +1,102 @@
+---
+import BaseLayout from '@/layouts/Layout.astro'
+import { profile } from '@/data/profile'
+import { Icon } from 'astro-icon/components'
+
+const pageData = {
+	title: "Uses - suhui",
+	description: "suhui 使用的系统、语言和服务清单。",
+	url: "home",
+}
+
+const categories = [
+	{
+		name: "Operating Systems",
+		icon: "mdi:linux",
+		items: profile.systems.map((name) => ({ name, description: "日常使用 / 折腾范围。", url: null })),
+	},
+	{
+		name: "Languages",
+		icon: "mdi:code-braces",
+		items: profile.languages.map((name) => ({ name, description: "日常写工具、实验和工程笔记时会用到。", url: null })),
+	},
+	{
+		name: "Editor / Terminal / Shell",
+		icon: "mdi:console",
+		items: [
+			{ name: profile.details.editorTerminalShell, description: "主力编辑、终端复用和 shell 环境。", url: null },
+		],
+	},
+	{
+		name: "Hardware",
+		icon: "mdi:laptop",
+		items: [
+			{ name: profile.details.hardware, description: "当前主力设备。", url: null },
+		],
+	},
+	{
+		name: "Services",
+		icon: "mdi:web",
+		items: [
+			{ name: "GitHub", description: "代码和项目入口。", url: profile.links.github },
+			{ name: "Douban", description: "书影音记录入口。", url: profile.links.douban },
+		],
+	},
+]
+---
+
+<BaseLayout {...pageData}>
+	<main class="app-container pt-32 pb-20">
+		<div class="space-y-16">
+			<header class="space-y-6">
+				<h1 class="text-4xl md:text-5xl lg:text-6xl font-bold">
+					Uses
+				</h1>
+				<p class="text-xl md:text-2xl text-secondary dark:text-secondary-dark max-w-3xl leading-relaxed">
+					这里记录我常用的系统、语言、工具、硬件和服务。它更像一张工作台清单，会随着实际使用慢慢变化。
+				</p>
+			</header>
+
+			<div class="space-y-12">
+				{categories.map((category) => (
+					<section class="space-y-6">
+						<h2 class="text-3xl font-bold flex items-center gap-3">
+							<span class="p-3 rounded-lg bg-primary/10 dark:bg-primary-dark/10">
+								<Icon name={category.icon} class="w-6 h-6 text-primary dark:text-primary-dark" aria-hidden="true" />
+							</span>
+							{category.name}
+						</h2>
+						<ul class="grid md:grid-cols-2 gap-4" role="list">
+							{category.items.map((item) => (
+								<li class="card">
+									{item.url ? (
+										<a href={item.url} target="_blank" rel="noopener noreferrer" class="block space-y-2 group">
+											<div class="flex items-start justify-between gap-2">
+												<h3 class="text-xl font-semibold group-hover:text-primary dark:group-hover:text-primary-dark transition-colors">
+													{item.name}
+												</h3>
+												<Icon name="mdi:open-in-new" class="w-5 h-5 text-secondary dark:text-secondary-dark opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
+											</div>
+											<p class="text-secondary dark:text-secondary-dark leading-relaxed">
+												{item.description}
+											</p>
+										</a>
+									) : (
+										<div class="space-y-2">
+											<h3 class="text-xl font-semibold">
+												{item.name}
+											</h3>
+											<p class="text-secondary dark:text-secondary-dark leading-relaxed">
+												{item.description}
+											</p>
+										</div>
+									)}
+								</li>
+							))}
+						</ul>
+					</section>
+				))}
+			</div>
+		</div>
+	</main>
+</BaseLayout>

@@ -1,0 +1,51 @@
+---
+import { friendLinks } from '@/data/friends'
+import { Icon } from 'astro-icon/components'
+
+interface Props {
+	heading?: string
+	description?: string
+}
+
+const {
+	heading = '友链',
+	description = '一些想放在这里的个人站点入口。',
+} = Astro.props
+---
+
+<section class="space-y-8" aria-labelledby="friends-heading">
+	<div class="space-y-3">
+		<h2 id="friends-heading" class="section-title">{heading}</h2>
+		<p class="text-lg text-secondary dark:text-secondary-dark max-w-2xl">
+			{description}
+		</p>
+	</div>
+	<ul class="grid md:grid-cols-2 gap-4" role="list">
+		{friendLinks.map((friend) => (
+			<li class="card">
+				<a
+					href={friend.url}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="block space-y-3 group"
+					aria-label={`访问 ${friend.name}`}
+				>
+					<div class="flex items-start justify-between gap-3">
+						<div class="flex items-center gap-3">
+							<span class="p-2 rounded-lg bg-primary/10 dark:bg-primary-dark/10 text-primary dark:text-primary-dark">
+								<Icon name="mdi:link-variant" class="w-5 h-5" aria-hidden="true" />
+							</span>
+							<h3 class="text-xl font-semibold group-hover:text-primary dark:group-hover:text-primary-dark transition-colors">
+								{friend.name}
+							</h3>
+						</div>
+						<Icon name="mdi:open-in-new" class="w-5 h-5 text-secondary dark:text-secondary-dark opacity-70 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
+					</div>
+					<p class="text-secondary dark:text-secondary-dark leading-relaxed">
+						{friend.description}
+					</p>
+				</a>
+			</li>
+		))}
+	</ul>
+</section>

@@ -1,0 +1,140 @@
+---
+import type { PageProps } from "@/types";
+import { site } from "@/config/site";
+import { profile } from "@/data/profile";
+
+const { title, description, image, url, type = 'website', publishedTime, modifiedTime, author, tags, noindex = false, category, prevUrl, nextUrl, alternates } = Astro.props as PageProps;
+
+// Generate canonical URL - normalize trailing slashes and ensure absolute URL
+const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
+const canonicalURL = new URL(pathname === '/' ? '/' : pathname, site.url).toString();
+
+// Use dynamic OG image if no custom image is provided
+const ogImage = image || `${site.url}/og/${url || 'home'}.png`;
+const sameAs = [profile.links.github, profile.links.douban];
+const twitterHandle = site.creator.startsWith('@') ? site.creator : undefined;
+const seoTitle = title === site.title || title.includes(site.title)
+	? title
+	: `${title} - ${site.title}`;
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+
+<link rel="canonical" href={canonicalURL} />
+
+{prevUrl && <link rel="prev" href={new URL(prevUrl, site.url).toString()} />}
+{nextUrl && <link rel="next" href={new URL(nextUrl, site.url).toString()} />}
+
+{alternates && alternates.map(({ lang, url: altUrl }) => (
+	<link rel="alternate" hreflang={lang} href={new URL(altUrl, site.url).toString()} />
+))}
+<link rel="alternate" hreflang="x-default" href={canonicalURL} />
+
+{noindex ? (
+	<meta name="robots" content="noindex, nofollow" />
+) : (
+	<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+)}
+<meta name="author" content={author || site.author} />
+{tags && <meta name="keywords" content={tags.join(', ')} />}
+<meta name="theme-color" content="#1e66f5" />
+<meta name="color-scheme" content="light dark" />
+
+<link
+	rel="icon"
+	type="image/svg+xml"
+	href="/favicon.svg"
+	sizes="any"
+/>
+<link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+<link rel="shortcut icon" href="/favicon.ico" />
+<link
+	rel="apple-touch-icon"
+	sizes="180x180"
+	href="/apple-touch-icon.png"
+/>
+<meta name="apple-mobile-web-app-title" content={site.title} />
+<link rel="manifest" href="/site.webmanifest" />
+
+<title>{seoTitle}</title>
+<meta name="title" content={seoTitle} />
+<meta name="description" content={description} />
+
+<meta property="og:type" content={type} />
+<meta property="og:url" content={canonicalURL} />
+<meta property="og:title" content={seoTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={new URL(ogImage, Astro.url)} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={seoTitle} />
+<meta property="og:site_name" content={site.title} />
+<meta property="og:locale" content="zh_CN" />
+{publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
+{modifiedTime && <meta property="article:modified_time" content={modifiedTime.toISOString()} />}
+{author && <meta property="article:author" content={author} />}
+{tags && tags.map((tag) => <meta property="article:tag" content={tag} />)}
+
+<meta name="twitter:card" content="summary_large_image" />
+{twitterHandle && <meta name="twitter:site" content={twitterHandle} />}
+{twitterHandle && <meta name="twitter:creator" content={twitterHandle} />}
+<meta name="twitter:url" content={canonicalURL} />
+<meta name="twitter:title" content={seoTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={new URL(ogImage, Astro.url)} />
+<meta name="twitter:image:alt" content={seoTitle} />
+
+<link
+	rel="alternate"
+	type="application/rss+xml"
+	title={`${site.title} RSS Feed`}
+	href={new URL('rss.xml', Astro.site)}
+/>
+
+<link rel="ai-instructions" type="text/plain" href="/ai.txt" />
+<meta name="robots" content="max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+
+<script type="application/ld+json" set:html={JSON.stringify({
+	"@context": "https://schema.org",
+	"@type": type === 'article' ? 'BlogPosting' : 'WebSite',
+	"@id": canonicalURL,
+	"url": canonicalURL,
+	"name": seoTitle,
+	"headline": title,
+	"description": description,
+	"image": new URL(ogImage, Astro.url).toString(),
+	"inLanguage": "zh-CN",
+	...(type === 'article' ? {
+		"author": {
+			"@type": "Person",
+			"name": author || site.author,
+			"url": site.url,
+			"sameAs": sameAs
+		},
+		"publisher": {
+			"@type": "Organization",
+			"name": site.title,
+			"url": site.url,
+			"logo": {
+				"@type": "ImageObject",
+				"url": new URL('/favicon.svg', site.url).toString()
+			}
+		},
+		...(publishedTime && { "datePublished": publishedTime.toISOString() }),
+		...(modifiedTime && { "dateModified": modifiedTime.toISOString() }),
+		...(tags && { "keywords": tags.join(', ') }),
+		...(category && { "articleSection": category }),
+		"isAccessibleForFree": true,
+		"audience": {
+			"@type": "Audience",
+			"audienceType": "Readers"
+		}
+	} : {
+		"publisher": {
+			"@type": "Organization",
+			"name": site.title,
+			"url": site.url
+		}
+	})
+})} />

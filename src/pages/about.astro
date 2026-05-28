@@ -1,0 +1,121 @@
+---
+import BaseLayout from '@/layouts/Layout.astro'
+import { about } from '@/config/page'
+import { SocialLinks } from '@/config/site'
+import { profile } from '@/data/profile'
+import { Icon } from 'astro-icon/components'
+
+const focusItems = [
+	'USTC NIC / Network Information Center：网络、基础设施和日常维护',
+	'Arch Linux、NixOS、Nix-Darwin：把环境调到顺手且可复现',
+	'Agent Security：观察代理系统里那些不太安分的边界',
+	'Go / C++：写一些小工具，也给工程问题留档',
+	'书、电影、音乐和酒：给下班后的脑内噪声找个杯子',
+]
+
+const behindBarItems = [
+	profile.details.direction,
+	profile.details.longTermProjects,
+]
+---
+
+<BaseLayout {...about}>
+	<main class="app-container pt-32 pb-20">
+		<div class="space-y-16">
+			<header class="space-y-6">
+				<h1 class="text-4xl md:text-5xl lg:text-6xl font-bold">
+					关于 suhui
+				</h1>
+				<p class="text-xl md:text-2xl text-secondary dark:text-secondary-dark max-w-3xl leading-relaxed">
+					我是 suhui，来自 {profile.institution}。这个站点像一块个人终端屏幕，也像一张深夜吧台：一边记录系统、网络和代码，一边存放书影音、酒单和一些路过的想法。
+				</p>
+			</header>
+
+			<div class="grid lg:grid-cols-3 gap-12">
+				<div class="lg:col-span-2 space-y-12">
+					<section class="space-y-4">
+						<h2 class="text-3xl font-bold">简短介绍</h2>
+						<div class="prose prose-lg dark:prose-invert prose-headings:font-bold prose-a:text-primary dark:prose-a:text-primary-dark prose-a:no-underline hover:prose-a:underline">
+							<p>
+								我平时在 Arch Linux、NixOS 和 Nix-Darwin 之间切换。系统配置、开发环境和工具链对我来说有点像调酒：比例要清楚，步骤要能复现，出问题时最好知道是哪一味倒多了。
+							</p>
+							<p>
+								工作和研究上会碰到网络、基础设施、Agent Security 相关的问题；编程上主要喜欢 Go 和 C++。这里不会把所有东西包装成“项目展示”，更多是把排查过程、边界判断和可复用的小结留下来。
+							</p>
+							<p>
+								技术之外，我会看书、看电影、听音乐，也会记录酒。这个站点会尽量保持一点赛博朋克酒保行动式的气质：灯光暗一点，文字干净一点，菜单上既有系统日志，也有干马天尼。
+							</p>
+						</div>
+					</section>
+
+					<section class="space-y-6">
+						<h2 class="text-3xl font-bold">当前菜单</h2>
+						<ul class="grid md:grid-cols-2 gap-4" role="list">
+							{focusItems.map((item) => (
+								<li class="card">
+									<div class="flex items-start gap-3">
+										<Icon name="mdi:chevron-right" class="w-5 h-5 mt-1 text-primary dark:text-primary-dark" aria-hidden="true" />
+										<span>{item}</span>
+									</div>
+								</li>
+							))}
+						</ul>
+					</section>
+
+					<section class="space-y-4">
+						<h2 class="text-3xl font-bold">吧台后面</h2>
+						<div class="prose prose-lg dark:prose-invert">
+							<ul>
+								{behindBarItems.map((item) => (
+									<li>{item}</li>
+								))}
+							</ul>
+						</div>
+					</section>
+				</div>
+
+				<aside class="space-y-8">
+					<div class="card sticky top-28">
+						<div class="space-y-6">
+							<img
+								src={profile.avatar}
+								alt="suhui 的头像"
+								class="w-28 h-28 rounded-full object-cover border border-border dark:border-border-dark"
+								loading="lazy"
+							/>
+							<h3 class="text-2xl font-bold">联系与链接</h3>
+							<nav aria-label="个人链接" class="space-y-3">
+								{SocialLinks.map((link) => (
+									<a
+										href={link.url}
+										target={link.url.startsWith('mailto:') ? undefined : '_blank'}
+										rel={link.url.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+										class="flex items-center gap-3 p-3 rounded-lg hover:bg-primary/5 dark:hover:bg-primary-dark/5 transition-colors group"
+										aria-label={`打开 ${link.name}`}
+									>
+										<Icon 
+											name={link.icon}
+											class="w-5 h-5 text-secondary dark:text-secondary-dark group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"
+											aria-hidden="true"
+										/>
+										<span class="text-secondary dark:text-secondary-dark group-hover:text-primary dark:group-hover:text-primary-dark transition-colors">
+											{link.name}
+										</span>
+									</a>
+								))}
+							</nav>
+							<a
+								href={`mailto:${profile.email}`}
+								class="btn-primary w-full justify-center"
+								aria-label={`发送邮件到 ${profile.email}`}
+							>
+								<Icon name="mdi:email" class="w-5 h-5" aria-hidden="true" />
+								<span>发送邮件</span>
+							</a>
+						</div>
+					</div>
+				</aside>
+			</div>
+		</div>
+	</main>
+</BaseLayout>

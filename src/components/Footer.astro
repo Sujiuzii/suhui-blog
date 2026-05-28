@@ -1,0 +1,103 @@
+---
+import { SocialLinks, WebsiteLinks } from '@/config/site';
+import { profile } from '@/data/profile';
+import { Icon } from 'astro-icon/components'
+
+const today = new Date()
+---
+
+<footer class="border-t border-border dark:border-border-dark mt-16">
+	<div class="app-container py-12">
+		<div class="grid md:grid-cols-4 gap-10 mb-8">
+			<div>
+				<a href="/" class="block w-fit font-bold text-xl text-foreground dark:text-foreground-dark hover:text-primary dark:hover:text-primary-dark transition-colors duration-150 mb-4" aria-label={`${profile.siteName} 首页`}>
+					{profile.siteName}
+				</a>
+				<p class="text-sm text-secondary dark:text-secondary-dark">
+					{profile.description}
+				</p>
+			</div>
+
+			<nav aria-label="页脚导航">
+				<h3 class="font-semibold mb-3 text-sm uppercase">导航</h3>
+				<ul class="space-y-2 text-sm" role="list">
+					{
+						WebsiteLinks.filter((link) => link.url !== '/').map((link) => (
+							<li>
+								<a
+									class="text-foreground dark:text-foreground-dark hover:text-primary dark:hover:text-primary-dark transition-colors duration-150 underline decoration-1 underline-offset-2 decoration-border dark:decoration-border-dark hover:decoration-primary dark:hover:decoration-primary-dark"
+									href={link.url}
+									target={link.url.charAt(0) === 'h' ? '_blank' : '_self'}
+									rel={link.url.charAt(0) === 'h' ? 'noopener noreferrer' : undefined}
+								>
+									{link.name}
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</nav>
+
+			<nav aria-label="个人链接">
+				<h3 class="font-semibold mb-3 text-sm uppercase">链接</h3>
+				<ul class="space-y-2 text-sm" role="list">
+					{
+						SocialLinks.map((link) => (
+							<li>
+								<a
+									class="text-foreground dark:text-foreground-dark hover:text-primary dark:hover:text-primary-dark transition-colors duration-150 underline decoration-1 underline-offset-2 decoration-border dark:decoration-border-dark hover:decoration-primary dark:hover:decoration-primary-dark"
+									href={link.url}
+									target={link.url.startsWith('mailto:') ? undefined : '_blank'}
+									rel={link.url.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+									aria-label={`打开 ${link.name}`}
+								>
+									{link.name}
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</nav>
+
+			<div>
+				<h3 class="font-semibold mb-3 text-sm uppercase">联系</h3>
+				<ul class="space-y-2 text-sm" role="list">
+					<li>
+						<a
+							class="text-foreground dark:text-foreground-dark hover:text-primary dark:hover:text-primary-dark transition-colors duration-150 underline decoration-1 underline-offset-2 decoration-border dark:decoration-border-dark hover:decoration-primary dark:hover:decoration-primary-dark"
+							href={`mailto:${profile.email}`}
+							aria-label={`发送邮件到 ${profile.email}`}
+						>
+							{profile.email}
+						</a>
+					</li>
+					<li>
+						<a
+							href="/rss.xml"
+							target="_blank"
+							rel="noopener noreferrer"
+							class="text-foreground dark:text-foreground-dark hover:text-primary dark:hover:text-primary-dark transition-colors duration-150 inline-flex items-center gap-2 underline decoration-1 underline-offset-2 decoration-border dark:decoration-border-dark hover:decoration-primary dark:hover:decoration-primary-dark"
+							aria-label="订阅 RSS"
+						>
+							<Icon name="mdi:rss" class="w-4 h-4" aria-hidden="true" />
+							RSS
+						</a>
+					</li>
+				</ul>
+			</div>
+		</div>
+
+		<div class="pt-8 border-t border-border/50 dark:border-border-dark/50">
+			<p class="text-xs text-foreground dark:text-foreground-dark text-center">
+				&copy; {today.getFullYear()} {profile.name}. Theme: <a
+					class="text-primary dark:text-primary-dark hover:text-accent dark:hover:text-accent-dark transition-colors underline decoration-1 underline-offset-2 decoration-primary/40 dark:decoration-primary-dark/40 hover:decoration-accent dark:hover:decoration-accent-dark"
+					href="https://github.com/JustSteveKing/astro-whisper"
+					target="_blank"
+					rel="noopener noreferrer"
+					aria-label="查看 Astro Whisper 主题"
+					>Astro Whisper</a
+				>.
+			</p>
+		</div>
+	</div>
+</footer>

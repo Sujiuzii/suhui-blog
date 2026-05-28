@@ -1,0 +1,57 @@
+---
+import { comments } from '@/config/comments'
+
+interface Props {
+	mapping?: typeof comments.mapping
+	term?: string
+}
+
+const { mapping = comments.mapping, term } = Astro.props
+const isMissing = (value?: string) => !value || value.trim().length === 0
+const shouldRenderGiscus =
+	comments.enabled &&
+	comments.provider === 'giscus' &&
+	!isMissing(comments.repo) &&
+	!isMissing(comments.repoId) &&
+	!isMissing(comments.categoryId)
+const resolvedTerm = term && !isMissing(term) ? term : undefined
+---
+
+<section class="mt-16 pt-8 border-t border-border dark:border-border-dark" aria-labelledby="comments-heading">
+	<div class="space-y-6">
+		<header class="space-y-2">
+			<h2 id="comments-heading" class="text-2xl md:text-3xl font-bold">评论</h2>
+			<p class="text-secondary dark:text-secondary-dark leading-relaxed">
+				评论由 giscus 和 GitHub Discussions 提供，需要 GitHub 账号。
+			</p>
+		</header>
+
+		{shouldRenderGiscus ? (
+			<div class="card">
+				<script
+					src="https://giscus.app/client.js"
+					data-repo={comments.repo}
+					data-repo-id={comments.repoId}
+					data-category={comments.category}
+					data-category-id={comments.categoryId}
+					data-mapping={mapping}
+					data-term={resolvedTerm}
+					data-strict={comments.strict}
+					data-reactions-enabled={comments.reactionsEnabled}
+					data-emit-metadata={comments.emitMetadata}
+					data-input-position={comments.inputPosition}
+					data-theme={comments.theme}
+					data-lang={comments.lang}
+					crossorigin="anonymous"
+					async
+				></script>
+			</div>
+		) : (
+			<div class="card">
+				<p class="text-secondary dark:text-secondary-dark leading-relaxed">
+					评论区暂时不可用。
+				</p>
+			</div>
+		)}
+	</div>
+</section>

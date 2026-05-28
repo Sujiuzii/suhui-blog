@@ -1,0 +1,30 @@
+---
+import BaseLayout from '@/layouts/Layout.astro'
+import DrinkList from '@/components/DrinkList.astro'
+
+const pageData = {
+	title: '酒单',
+	description: '记录在世界各地酒吧喝到的有趣的酒、调制方法、酒吧故事和与酒保的对话。',
+	url: 'drinks',
+}
+---
+
+<BaseLayout {...pageData}>
+	<main class="app-container pt-32 pb-20">
+		<div class="space-y-12">
+			<header class="space-y-6">
+				<h1 class="text-4xl md:text-5xl lg:text-6xl font-bold">
+					酒单
+				</h1>
+				<p class="text-xl md:text-2xl text-secondary dark:text-secondary-dark max-w-3xl leading-relaxed">
+					这里会记录我在世界各地酒吧喝到的有趣的酒：配方、调制方法、酒吧故事，以及和酒保的有趣对话。
+				</p>
+				<p class="text-secondary dark:text-secondary-dark max-w-3xl leading-relaxed">
+					每杯酒都是一篇 Markdown，配方、风味和故事会一起保存。
+				</p>
+			</header>
+
+			<DrinkList />
+		</div>
+	</main>
+</BaseLayout>

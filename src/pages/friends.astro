@@ -1,0 +1,26 @@
+---
+import BaseLayout from '@/layouts/Layout.astro'
+import FriendLinks from '@/components/FriendLinks.astro'
+
+const pageData = {
+	title: '友链',
+	description: 'suhui.log 的友链。',
+	url: 'home',
+}
+---
+
+<BaseLayout {...pageData}>
+	<main class="app-container pt-32 pb-20">
+		<div class="space-y-12">
+			<header class="space-y-6">
+				<h1 class="text-4xl md:text-5xl lg:text-6xl font-bold">
+					友链
+				</h1>
+				<p class="text-xl md:text-2xl text-secondary dark:text-secondary-dark max-w-3xl leading-relaxed">
+					一些朋友和个人站点入口。
+				</p>
+			</header>
+			<FriendLinks heading="站点列表" description="安静放在这里的外部链接。" />
+		</div>
+	</main>
+</BaseLayout>

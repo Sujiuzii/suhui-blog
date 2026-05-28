@@ -1,0 +1,199 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { SocialLinks } from "@/config/site";
+import { home } from "@/config/page";
+import { profile } from "@/data/profile";
+import { Icon } from "astro-icon/components";
+import BlogCard from "@/components/BlogCard.astro";
+import FriendLinks from "@/components/FriendLinks.astro";
+import DrinkList from "@/components/DrinkList.astro";
+import { getCollection, type CollectionEntry } from "astro:content";
+
+const allPosts: CollectionEntry<"blog">[] = await getCollection("blog", ({ data }) => {
+	return data.draft !== true;
+});
+const posts = allPosts
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+	.slice(0, 4);
+---
+
+<Layout
+	title={home.title}
+	description={home.description}
+	url={home.url}
+>
+	<main
+		class="app-container flex flex-col gap-8 justify-center py-28 md:py-36 pt-36 md:pt-44 relative min-h-[80vh]"
+	>
+		<div class="grid lg:grid-cols-[minmax(0,1fr)_220px] gap-10 items-center">
+			<div class="space-y-4 animate-fade-in">
+				<p class="text-lg md:text-xl text-secondary dark:text-secondary-dark">
+					{profile.institution} / {profile.department}
+				</p>
+				<div class="space-y-3">
+					<h1 class="text-5xl md:text-7xl lg:text-8xl font-bold text-foreground dark:text-foreground-dark">
+						{profile.siteName}
+					</h1>
+					<p class="text-2xl md:text-3xl text-secondary dark:text-secondary-dark">
+						{profile.name}
+					</p>
+				</div>
+			</div>
+			<img
+				src={profile.avatar}
+				alt="suhui 的头像"
+				class="w-40 h-40 md:w-52 md:h-52 rounded-full object-cover border border-border dark:border-border-dark shadow-md"
+				loading="eager"
+			/>
+		</div>
+		<p class="text-lg md:text-xl max-w-2xl leading-relaxed text-secondary dark:text-secondary-dark">
+			{profile.heroSubtitle}
+		</p>
+		<div class="flex flex-wrap gap-3 pt-2" aria-label="兴趣方向">
+			{profile.interests.map((item) => (
+				<span class="tag-pill text-sm">
+					{item}
+				</span>
+			))}
+		</div>
+		<div class="flex flex-wrap gap-4 pt-2">
+			<a
+				class="btn-primary inline-flex items-center gap-2"
+				href="/blog"
+				aria-label="阅读最近文章"
+			>
+				阅读文章
+				<Icon height={18} name="mdi:post-outline" aria-hidden="true" />
+			</a>
+			<a
+				class="btn-secondary inline-flex items-center gap-2"
+				href="/about"
+				aria-label="查看关于 suhui 的介绍"
+			>
+				关于我
+				<Icon size={18} name="mdi:arrow-right" aria-hidden="true" />
+			</a>
+		</div>
+		<nav aria-label="个人链接" class="flex flex-wrap gap-4 pt-4 border-t border-border/30 dark:border-border-dark/30 mt-4">
+			{
+				SocialLinks.map((link) => (
+					<a
+						class="font-medium text-primary dark:text-primary-dark hover:text-accent dark:hover:text-accent-dark transition-colors duration-150 inline-flex items-center gap-2"
+						href={link.url}
+						target={link.url.startsWith('mailto:') ? undefined : '_blank'}
+						rel={link.url.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+						aria-label={`打开 ${link.name}`}
+					>
+						<Icon name={link.icon} class="w-5 h-5" aria-hidden="true" />
+						{link.name}
+					</a>
+				))
+			}
+		</nav>
+	</main>
+
+	<section class="app-container py-14" aria-labelledby="notes-heading">
+		<div class="space-y-8">
+			<div class="space-y-3">
+				<h2 id="notes-heading" class="section-title">这里会记录什么</h2>
+				<p class="text-lg text-secondary dark:text-secondary-dark max-w-3xl">
+					这里像一间开在网络边缘的小酒馆：白天处理系统、代码和基础设施，夜里把书影音、酒单和一些杂乱但有用的想法收进日志。
+				</p>
+			</div>
+			<div class="grid md:grid-cols-2 lg:grid-cols-5 gap-6">
+				<div class="card">
+					<Icon name="mdi:linux" class="w-8 h-8 mb-4 text-primary dark:text-primary-dark" aria-hidden="true" />
+					<h3 class="text-xl font-semibold mb-3">Linux / Nix</h3>
+					<p class="text-secondary dark:text-secondary-dark leading-relaxed">
+						Arch Linux、NixOS、Nix-Darwin 相关配置、迁移、踩坑和复现笔记。
+					</p>
+				</div>
+				<div class="card">
+					<Icon name="mdi:code-braces" class="w-8 h-8 mb-4 text-primary dark:text-primary-dark" aria-hidden="true" />
+					<h3 class="text-xl font-semibold mb-3">Go / C++</h3>
+					<p class="text-secondary dark:text-secondary-dark leading-relaxed">
+						把一些小工具、工程问题和语言细节写成能再次调用的备忘录。
+					</p>
+				</div>
+				<div class="card">
+					<Icon name="mdi:lan" class="w-8 h-8 mb-4 text-primary dark:text-primary-dark" aria-hidden="true" />
+					<h3 class="text-xl font-semibold mb-3">网络与基础设施</h3>
+					<p class="text-secondary dark:text-secondary-dark leading-relaxed">
+						校园网、基础设施、Agent Security 和日常维护里遇到的奇怪信号。
+					</p>
+				</div>
+				<div class="card">
+					<Icon name="mdi:book-open-page-variant" class="w-8 h-8 mb-4 text-primary dark:text-primary-dark" aria-hidden="true" />
+					<h3 class="text-xl font-semibold mb-3">书影音</h3>
+					<p class="text-secondary dark:text-secondary-dark leading-relaxed">
+						读完、看完、听完之后，留下几句不太像影评的现场记录。
+					</p>
+				</div>
+				<div class="card">
+					<Icon name="mdi:glass-cocktail" class="w-8 h-8 mb-4 text-primary dark:text-primary-dark" aria-hidden="true" />
+					<h3 class="text-xl font-semibold mb-3">酒单</h3>
+					<p class="text-secondary dark:text-secondary-dark leading-relaxed">
+						给经典配方和未来遇到的酒吧故事各留一个座位。
+					</p>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="app-container py-14" aria-labelledby="drinks-heading">
+		<div class="space-y-8">
+			<div class="flex items-end justify-between gap-6">
+				<div class="space-y-3">
+					<h2 id="drinks-heading" class="section-title">酒单</h2>
+					<p class="text-lg text-secondary dark:text-secondary-dark max-w-2xl">
+						从经典鸡尾酒开始建档，之后再把真实酒吧、配方变化和对话慢慢补进来。
+					</p>
+				</div>
+				<a class="btn-secondary hidden md:inline-flex items-center gap-2" href="/drinks" aria-label="查看完整酒单">
+					完整酒单
+					<Icon size={18} name="mdi:arrow-right" aria-hidden="true" />
+				</a>
+			</div>
+			<DrinkList limit={2} compact />
+			<div class="flex justify-start pt-4 md:hidden">
+				<a class="btn-secondary inline-flex items-center gap-2" href="/drinks" aria-label="查看完整酒单">
+					完整酒单
+					<Icon size={18} name="mdi:arrow-right" aria-hidden="true" />
+				</a>
+			</div>
+		</div>
+	</section>
+
+	<div class="app-container py-14">
+		<FriendLinks
+			heading="友链"
+			description="一些朋友和个人站点入口。"
+		/>
+	</div>
+
+	<section class="app-container py-14 pb-24" aria-labelledby="recent-posts-heading">
+		<div class="space-y-8">
+			<div class="flex items-end justify-between gap-6">
+				<div class="space-y-3">
+					<h2 id="recent-posts-heading" class="section-title">最近文章</h2>
+					<p class="text-lg text-secondary dark:text-secondary-dark max-w-2xl">
+						先从开场白和索引开始，之后把系统、代码和生活记录慢慢调成自己的味道。
+					</p>
+				</div>
+				<a class="btn-secondary hidden md:inline-flex items-center gap-2" href="/blog" aria-label="查看所有文章">
+					所有文章
+					<Icon size={18} name="mdi:arrow-right" aria-hidden="true" />
+				</a>
+			</div>
+			<div class="posts-grid-container">
+				{posts.map((post) => <BlogCard post={post} />)}
+			</div>
+			<div class="flex justify-start pt-4 md:hidden">
+				<a class="btn-secondary inline-flex items-center gap-2" href="/blog" aria-label="查看所有文章">
+					所有文章
+					<Icon size={18} name="mdi:arrow-right" aria-hidden="true" />
+				</a>
+			</div>
+		</div>
+	</section>
+</Layout>

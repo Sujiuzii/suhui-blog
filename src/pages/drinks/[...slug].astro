@@ -1,0 +1,134 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content'
+import BaseLayout from '@/layouts/Layout.astro'
+import FormattedDate from '@/components/FormattedDate.astro'
+import { Icon } from 'astro-icon/components'
+
+export async function getStaticPaths() {
+	const drinks = await getCollection('drinks', ({ data }) => {
+		return data.draft !== true
+	})
+
+	return drinks.map((drink) => ({
+		params: { slug: drink.id },
+		props: { drink },
+	}))
+}
+
+type Props = {
+	drink: CollectionEntry<'drinks'>
+}
+
+const { drink } = Astro.props
+const { Content } = await render(drink)
+const pageData = {
+	title: drink.data.title,
+	description: drink.data.description,
+	url: `drinks/${drink.id}`,
+}
+---
+
+<BaseLayout {...pageData}>
+	<main class="app-container pt-32 pb-20">
+		<article class="max-w-4xl space-y-12">
+			<header class="space-y-6">
+				<a href="/drinks" class="inline-flex items-center gap-2 font-medium text-primary dark:text-primary-dark hover:text-accent dark:hover:text-accent-dark transition-colors">
+					<Icon name="mdi:arrow-left" class="w-5 h-5" aria-hidden="true" />
+					返回酒单
+				</a>
+				<div class="space-y-3">
+					<p class="text-lg text-secondary dark:text-secondary-dark">
+						{drink.data.location} / {drink.data.countryOrRegion}
+					</p>
+					<h1 class="text-4xl md:text-5xl lg:text-6xl font-bold">
+						{drink.data.title}
+					</h1>
+					<p class="text-xl md:text-2xl text-secondary dark:text-secondary-dark leading-relaxed">
+						{drink.data.description}
+					</p>
+				</div>
+				<div class="flex flex-wrap items-center gap-3 text-secondary dark:text-secondary-dark">
+					<span class="inline-flex items-center gap-2">
+						<Icon name="mdi:glass-cocktail" class="w-5 h-5 text-primary dark:text-primary-dark" aria-hidden="true" />
+						{drink.data.bar}
+					</span>
+					{drink.data.pubDate && (
+						<time datetime={drink.data.pubDate.toISOString()} class="inline-flex items-center gap-2">
+							<Icon name="mdi:calendar-month-outline" class="w-5 h-5 text-primary dark:text-primary-dark" aria-hidden="true" />
+							<FormattedDate date={drink.data.pubDate} />
+						</time>
+					)}
+					<span class="tag-pill">
+						{drink.data.status === 'draft' ? '草稿' : '记录'}
+					</span>
+				</div>
+				{drink.data.image && (
+					<img
+						src={drink.data.image}
+						alt={`${drink.data.title} 的照片`}
+						class="w-full aspect-video object-cover rounded-lg border border-border dark:border-border-dark"
+						loading="eager"
+					/>
+				)}
+			</header>
+
+			<section class="grid lg:grid-cols-2 gap-6" aria-label="酒款信息">
+				<div class="card space-y-4">
+					<h2 class="text-2xl font-bold">基酒 / 材料</h2>
+					<div class="flex flex-wrap gap-2">
+						{drink.data.baseSpirits.map((spirit) => (
+							<span class="tag-pill">{spirit}</span>
+						))}
+					</div>
+					<ul class="space-y-2 text-secondary dark:text-secondary-dark" role="list">
+						{drink.data.ingredients.map((ingredient) => (
+							<li class="flex justify-between gap-4 border-b border-border/40 dark:border-border-dark/40 pb-2">
+								<span>{ingredient.name}</span>
+								<span class="text-right">{ingredient.amount}</span>
+							</li>
+						))}
+					</ul>
+				</div>
+
+				<div class="card space-y-4">
+					<h2 class="text-2xl font-bold">调制方法</h2>
+					<ol class="space-y-2 text-secondary dark:text-secondary-dark list-decimal list-inside">
+						{drink.data.method.map((step) => (
+							<li>{step}</li>
+						))}
+					</ol>
+				</div>
+			</section>
+
+			<section class="card space-y-4" aria-labelledby="flavor-heading">
+				<h2 id="flavor-heading" class="text-2xl font-bold">风味记录</h2>
+				<p class="text-secondary dark:text-secondary-dark leading-relaxed">
+					{drink.data.flavorNotes}
+				</p>
+			</section>
+
+			{drink.data.bartenderConversation.length > 0 && (
+				<section class="card space-y-4" aria-labelledby="conversation-heading">
+					<h2 id="conversation-heading" class="text-2xl font-bold">和酒保的对话</h2>
+					<ul class="space-y-2" role="list">
+						{drink.data.bartenderConversation.map((line) => (
+							<li class="text-secondary dark:text-secondary-dark leading-relaxed border-l-2 border-primary/40 dark:border-primary-dark/40 pl-3">
+								{line}
+							</li>
+						))}
+					</ul>
+				</section>
+			)}
+
+			<div class="prose prose-neutral prose-lg dark:prose-invert prose-headings:font-bold prose-a:text-primary dark:prose-a:text-primary-dark prose-a:underline prose-a:decoration-2 prose-a:decoration-primary/40 dark:prose-a:decoration-primary-dark/40 prose-a:underline-offset-2 hover:prose-a:decoration-primary dark:hover:prose-a:decoration-primary-dark">
+				<Content />
+			</div>
+
+			<div class="flex flex-wrap gap-2">
+				{drink.data.tags.map((tag) => (
+					<span class="text-xs text-accent dark:text-accent-dark">#{tag}</span>
+				))}
+			</div>
+		</article>
+	</main>
+</BaseLayout>

@@ -1,0 +1,28 @@
+---
+import BaseLayout from '@/layouts/Layout.astro'
+import { error404 } from '@/config/page';
+---
+
+<BaseLayout {...error404}>
+	<main
+		class="app-container h-[90vh] flex flex-col gap-6 justify-center items-center"
+		role="main"
+		aria-labelledby="error-heading"
+	>
+		<h1
+			id="error-heading"
+			class="text-9xl md:text-[160px] font-bold text-primary dark:text-primary-dark"
+		>
+			404
+		</h1>
+		<div class="space-y-3 text-center max-w-md">
+			<p class="text-xl font-semibold">页面没有找到</p>
+			<p class="text-secondary dark:text-secondary-dark">
+				这个链接可能已经移动，或者文章还没有写完。先回首页看看。
+			</p>
+		</div>
+		<a class="btn-primary mt-4" href="/" aria-label="返回首页">
+			返回首页
+		</a>
+	</main>
+</BaseLayout>
