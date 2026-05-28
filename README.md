@@ -22,6 +22,38 @@ pnpm preview
 PUBLIC_SITE_URL="https://你的真实域名" pnpm build
 ```
 
+## Docker Compose 部署
+
+服务器上首次部署：
+
+```bash
+git clone git@github.com:Sujiuzii/suhui-blog.git
+cd suhui-blog
+cp .env.example .env
+```
+
+编辑 `.env`，至少把 `PUBLIC_SITE_URL` 改成真实域名，例如 `https://blog.example.com`。如果前面有 Caddy、Traefik 或 Nginx Proxy Manager，推荐保持默认的本机绑定：
+
+```env
+BLOG_HTTP_BIND=127.0.0.1
+BLOG_HTTP_PORT=8080
+```
+
+启动：
+
+```bash
+docker compose up -d --build
+```
+
+更新：
+
+```bash
+git pull
+docker compose up -d --build
+```
+
+容器内只运行 Nginx，服务 Astro 构建后的静态 `dist/`，不需要数据库或后端。反向代理上游地址默认是 `http://127.0.0.1:8080`。
+
 ## 常用编辑位置
 
 - 个人资料：`src/data/profile.ts`
@@ -33,7 +65,8 @@ PUBLIC_SITE_URL="https://你的真实域名" pnpm build
 - 页面内容：`src/pages/`
 - 博客文章：`src/content/blog/`
 - 样式微调：`src/styles/main.css`
-- 未来部署说明：`DEPLOYMENT_NOTES.md`
+- Docker Compose 部署：`Dockerfile`、`compose.yaml`、`.env.example`、`deploy/nginx/default.conf`
+- 部署说明：`DEPLOYMENT_NOTES.md`
 
 ## 如何新增文章
 

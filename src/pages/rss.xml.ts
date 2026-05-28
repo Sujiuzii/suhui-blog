@@ -32,7 +32,7 @@ export async function GET(context: APIContext) {
 			<language>zh-cn</language>
 			<lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
 			<atom:link href="${new URL('rss.xml', context.site)}" rel="self" type="application/rss+xml" />
-			<generator>Astro v${context.generator}</generator>
+			<generator>${context.generator}</generator>
 		`,
 		xmlns: {
 			atom: 'http://www.w3.org/2005/Atom',
