@@ -3,100 +3,74 @@ import BaseLayout from '@/layouts/Layout.astro'
 import { profile } from '@/data/profile'
 import { Icon } from 'astro-icon/components'
 
-const pageData = {
-	title: "Uses - suhui",
-	description: "suhui 使用的系统、语言和服务清单。",
-	url: "home",
-}
+const tools = [
+	{ label: '电脑', value: profile.details.hardware },
+	{ label: '系统与配置', value: profile.systems.join(' / ') },
+	{ label: '编辑器与终端', value: profile.details.editorTerminalShell },
+	{ label: '编程语言', value: profile.languages.join(' / ') },
+]
 
-const categories = [
-	{
-		name: "Operating Systems",
-		icon: "mdi:linux",
-		items: profile.systems.map((name) => ({ name, description: "日常使用 / 折腾范围。", url: null })),
-	},
-	{
-		name: "Languages",
-		icon: "mdi:code-braces",
-		items: profile.languages.map((name) => ({ name, description: "日常写工具、实验和工程笔记时会用到。", url: null })),
-	},
-	{
-		name: "Editor / Terminal / Shell",
-		icon: "mdi:console",
-		items: [
-			{ name: profile.details.editorTerminalShell, description: "主力编辑、终端复用和 shell 环境。", url: null },
-		],
-	},
-	{
-		name: "Hardware",
-		icon: "mdi:laptop",
-		items: [
-			{ name: profile.details.hardware, description: "当前主力设备。", url: null },
-		],
-	},
-	{
-		name: "Services",
-		icon: "mdi:web",
-		items: [
-			{ name: "GitHub", description: "代码和项目入口。", url: profile.links.github },
-			{ name: "Douban", description: "书影音记录入口。", url: profile.links.douban },
-		],
-	},
+const services = [
+	{ name: 'GitHub', url: profile.links.github },
+	{ name: '豆瓣', url: profile.links.douban },
 ]
 ---
 
-<BaseLayout {...pageData}>
-	<main class="app-container pt-32 pb-20">
-		<div class="space-y-16">
-			<header class="space-y-6">
-				<h1 class="text-4xl md:text-5xl lg:text-6xl font-bold">
-					Uses
-				</h1>
-				<p class="text-xl md:text-2xl text-secondary dark:text-secondary-dark max-w-3xl leading-relaxed">
-					这里记录我常用的系统、语言、工具、硬件和服务。它更像一张工作台清单，会随着实际使用慢慢变化。
-				</p>
+<BaseLayout title="工具" description="我常用的电脑、系统、编辑器和命令行工具。">
+	<main class="app-container page-shell">
+		<div class="mx-auto max-w-[52rem]">
+			<header>
+				<p class="kicker" lang="en">Uses</p>
+				<h1 class="page-title mt-2">工具</h1>
 			</header>
 
-			<div class="space-y-12">
-				{categories.map((category) => (
-					<section class="space-y-6">
-						<h2 class="text-3xl font-bold flex items-center gap-3">
-							<span class="p-3 rounded-lg bg-primary/10 dark:bg-primary-dark/10">
-								<Icon name={category.icon} class="w-6 h-6 text-primary dark:text-primary-dark" aria-hidden="true" />
-							</span>
-							{category.name}
-						</h2>
-						<ul class="grid md:grid-cols-2 gap-4" role="list">
-							{category.items.map((item) => (
-								<li class="card">
-									{item.url ? (
-										<a href={item.url} target="_blank" rel="noopener noreferrer" class="block space-y-2 group">
-											<div class="flex items-start justify-between gap-2">
-												<h3 class="text-xl font-semibold group-hover:text-primary dark:group-hover:text-primary-dark transition-colors">
-													{item.name}
-												</h3>
-												<Icon name="mdi:open-in-new" class="w-5 h-5 text-secondary dark:text-secondary-dark opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
-											</div>
-											<p class="text-secondary dark:text-secondary-dark leading-relaxed">
-												{item.description}
-											</p>
-										</a>
-									) : (
-										<div class="space-y-2">
-											<h3 class="text-xl font-semibold">
-												{item.name}
-											</h3>
-											<p class="text-secondary dark:text-secondary-dark leading-relaxed">
-												{item.description}
-											</p>
-										</div>
-									)}
-								</li>
-							))}
-						</ul>
-					</section>
+			<dl class="mt-6 border-t border-(--line) sm:mt-10">
+				{tools.map(({ label, value }) => (
+					<div>
+						<dt>{label}</dt>
+						<dd>{value}</dd>
+					</div>
 				))}
-			</div>
+				<div>
+					<dt>在线服务</dt>
+					<dd class="flex flex-wrap gap-x-6">
+						{services.map(({ name, url }) => (
+							<a class="text-link inline-flex items-center gap-1" href={url} target="_blank" rel="noopener noreferrer">
+								{name}
+								<Icon name="mdi:arrow-top-right" size={16} aria-hidden="true" />
+							</a>
+						))}
+					</dd>
+				</div>
+			</dl>
 		</div>
 	</main>
 </BaseLayout>
+
+<style>
+	dl > div {
+		display: grid;
+		grid-template-columns: 32% 1fr;
+		align-items: baseline;
+		gap: .5rem;
+		padding-block: 1.35rem;
+		border-bottom: 1px solid var(--line);
+	}
+	dt {
+		font-family: var(--font-serif);
+		font-size: 1.16rem;
+		font-weight: 600;
+	}
+	dd {
+		font-family: var(--font-mono);
+		font-size: .94rem;
+		color: var(--muted);
+		overflow-wrap: anywhere;
+	}
+	@media (max-width: 39.99rem) {
+		dl > div {
+			grid-template-columns: 1fr;
+			padding-block: 1rem;
+		}
+	}
+</style>

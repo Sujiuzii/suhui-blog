@@ -1,48 +1,32 @@
 ---
-import type { HTMLAttributes } from 'astro/types'
-
-type Props = HTMLAttributes<'a'>
-
-const { href, class: className, ...props } = Astro.props
-
-const { pathname } = Astro.url
-const isActive =
-	href === pathname ||
-	href === pathname.replace(/\/$/, '') ||
-	(pathname.startsWith('/blog') && href === '/blog')
+interface Props { href: string }
+const { href } = Astro.props
+const current = Astro.url.pathname.replace(/\/$/, '') || '/'
+const active = current === href || (href !== '/' && current.startsWith(href + '/'))
 ---
 
-<a href={href} class:list={[className, { active: isActive }]} {...props}>
+<a {href} aria-current={active ? (current === href ? 'page' : 'location') : undefined}>
 	<slot />
 </a>
-<style>
-	@reference "../styles/main.css";
 
+<style>
 	a {
-		@apply relative transition-colors duration-150;
-		/* Ensure sufficient contrast in default state */
-		@apply text-foreground dark:text-foreground-dark;
+		position: relative;
+		display: inline-flex;
+		justify-content: center;
+		align-items: center;
+		min-height: 2.75rem;
+		font-size: .94rem;
+		font-weight: 500;
+		white-space: nowrap;
 	}
-	
-	a:hover {
-		@apply text-primary dark:text-primary-dark;
-	}
-	
-	a.active {
-		@apply text-primary dark:text-primary-dark font-semibold;
-	}
-	
-	/* Visual indicator for link state - not relying on color alone */
-	a::after {
-		content: '';
-		@apply absolute -bottom-1 left-0 w-0 h-0.5 bg-primary dark:bg-primary-dark transition-all duration-150;
-	}
-	
-	a:hover::after {
-		@apply w-full opacity-50;
-	}
-	
-	a.active::after {
-		@apply w-full;
+	a[aria-current] { color: var(--accent); }
+	a[aria-current]::after {
+		content: "";
+		position: absolute;
+		bottom: .12rem;
+		width: 1.2rem;
+		height: 2px;
+		background: var(--red);
 	}
 </style>

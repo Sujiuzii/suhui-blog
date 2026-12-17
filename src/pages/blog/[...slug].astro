@@ -1,38 +1,24 @@
 ---
-import { type CollectionEntry, getCollection } from 'astro:content'
+import { type CollectionEntry, render } from 'astro:content'
 import BlogPostLayout from '@/layouts/BlogPostLayout.astro'
-import type { MarkdownHeading } from 'astro'
-import { render } from 'astro:content'
+import { getPosts } from './_posts'
 
 export async function getStaticPaths() {
-	const posts = await getCollection('blog', ({ data }) => data.draft !== true)
-	const headings = await Promise.all(
-		posts.map(async (post) => {
-			const data = await render(post)
-			return data.headings
-		})
-	)
-	return posts.map((post, index) => ({
+	const posts = await getPosts()
+	return posts.map(post => ({
 		params: { slug: post.id },
-		props: { post, headings: headings[index], slug: post.id },
+		props: { post },
 	}))
 }
 
-type Props = {
+interface Props {
 	post: CollectionEntry<'blog'>
-	headings: MarkdownHeading[]
-	slug: string
 }
 
-const { post, headings, slug } = Astro.props
-const { Content, remarkPluginFrontmatter } = await render(post)
+const { post } = Astro.props
+const { Content, headings, remarkPluginFrontmatter } = await render(post)
 ---
 
-<BlogPostLayout
-	{...post.data}
-	headings={headings}
-	slug={slug}
-	remarkPluginFrontmatter={remarkPluginFrontmatter}
->
-	<Content />
+<BlogPostLayout {...post.data} slug={post.id} {headings} {remarkPluginFrontmatter}>
+	{!post.data.pending && <Content />}
 </BlogPostLayout>

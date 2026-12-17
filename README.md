@@ -14,7 +14,7 @@ pnpm build
 pnpm preview
 ```
 
-`pnpm dev` 默认在 `http://localhost:4321` 本地预览。
+`pnpm dev` 默认在 `http://localhost:4321` 本地预览。需要隐藏开发工具条时运行 `ASTRO_TOOLBAR=0 pnpm dev`。如果编辑后浏览器没有自动刷新，可用 `CHOKIDAR_USEPOLLING=true pnpm dev` 启用轮询。
 
 生产构建时建议设置站点 URL，用于 canonical、sitemap、RSS 和 Open Graph：
 
@@ -86,6 +86,8 @@ tags: ['linux', 'nix']
 
 当前 content collection 要求 `title`、`description`、`pubDate` 字段；`category` 和 `tags` 建议保留，方便分类页和标签页生成。
 
+如果想预告还没写完的文章，在 frontmatter 里加 `pending: true`。标题会标注「在写」，详情页暂不展示正文，RSS 也不收录。写完后去掉这个字段即可。完全不想公开的草稿请用 `draft: true`。
+
 ## 如何新增酒单条目
 
 酒单模块使用 Astro content collection。新增一杯酒时，在 `src/content/drinks/` 下新建 Markdown 文件，例如：
@@ -93,12 +95,14 @@ tags: ['linux', 'nix']
 ```md
 ---
 title: '酒名'
+englishName: 'English name'
 description: '一句话描述这杯酒。'
 pubDate: '2026-05-27'
 bar: '酒吧名'
 location: '城市'
 countryOrRegion: '国家或地区'
 image: '/drinks/example.jpg'
+illustration: false
 baseSpirits:
   - 'Gin'
 ingredients:
@@ -129,12 +133,14 @@ draft: false
 - `description`：列表页和 SEO 用的一句话摘要
 - `pubDate`：记录日期或发布日期
 - `bar` / `location` / `countryOrRegion`：酒吧、城市、国家或地区
-- `image`：可选，建议把图片放在 `public/drinks/` 后填写 `/drinks/xxx.jpg`
+- `englishName` 为选填英文名，`description` 显示在酒单列表，适合放简评或当时的对话。
+- `image` 是可选图片路径。白底线稿可设置 `illustration: true`，照片保留默认的 `false`。
+- 杯数换算支持以数字或范围开头的 `ml`、`oz`、`dash`、`dashes`、枚、滴、克、毫升、片、个。示例有 `10-15 ml`、`1 dash，可选`。其他写法按原文显示。
 - `baseSpirits` / `ingredients` / `method`：基酒、材料和调制步骤
 - `flavorNotes`：风味记录
 - `bartenderConversation`：可选，用于结构化展示和酒保的有趣对话
 - `tags`：例如 `cocktail`、`travel`、`bar`
-- `status`：未完成先用 `draft`，确认可展示后改成 `published`
+- `status` 为 `draft` 时会显示草稿标记，完成后改成 `published`。如需隐藏整个条目，设置 `draft: true`。
 - 正文：写酒吧故事、额外记录、复现想法等长文本
 
 ## 评论与留言板
@@ -167,6 +173,6 @@ draft: false
 
 ## 主题与样式
 
-主题保留 Whisper 的极简、Catppuccin Latte/Mocha、暗色模式、响应式和可访问性基础。中文阅读相关的字体 fallback、正文行高和段落间距在 `src/styles/main.css` 中调整。
+在 `src/styles/main.css` 中修改颜色、字体和正文样式。`:root` 和 `:root.dark` 分别定义两套颜色，默认跟随系统。标题使用思源宋体（Noto Serif SC）和 Newsreader，正文用系统中文字体搭配 Inter，日期和代码使用 JetBrains Mono。字体由 Fontsource 在构建时打包，访客无需访问外部字体服务。
 
-如果之后想换 accent color，优先看 `src/styles/main.css` 里的 semantic color mappings 注释。
+[插画文件与生成提示词](docs/illustrations.md) · [响应式检查记录与复查方法](docs/responsive.md)

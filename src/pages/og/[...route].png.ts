@@ -1,274 +1,116 @@
-import type { APIRoute } from 'astro';
-import { getCollection } from 'astro:content';
-import satori from 'satori';
-import sharp from 'sharp';
-import { readFile } from 'fs/promises';
-import { join } from 'path';
-import { site } from '@/config/site';
+import { readFile } from 'node:fs/promises'
+import { createRequire } from 'node:module'
+import type { APIRoute } from 'astro'
+import { getCollection } from 'astro:content'
+import satori from 'satori'
+import sharp from 'sharp'
+import { site } from '@/config/site'
 
-// Catppuccin Latte & Mocha colors matching your theme
-const colors = {
-  light: {
-    base: '#eff1f5',
-    text: '#4c4f69',
-    subtext: '#6c6f85',
-    blue: '#1e66f5',
-    mauve: '#7c3aed',
-    surface: '#ccd0da',
-  },
-  dark: {
-    base: '#1e1e2e',
-    text: '#cdd6f4',
-    subtext: '#a6adc8',
-    blue: '#89b4fa',
-    mauve: '#cba6f7',
-    surface: '#313244',
-  }
-};
+interface Cover {
+	route: string
+	section: string
+	title: string
+	description: string
+	pubDate?: Date
+}
 
 export async function getStaticPaths() {
-  const blogEntries = await getCollection('blog', ({ data }) => data.draft !== true);
-  
-  const paths = blogEntries.map((entry) => ({
-    params: { route: `blog/${entry.id.replace('.md', '')}` },
-    props: {
-      title: entry.data.title,
-      description: entry.data.description,
-      pubDate: entry.data.pubDate,
-      category: entry.data.category || 'Blog',
-      theme: 'light',
-    },
-  }));
+	const [posts, drinks] = await Promise.all([
+		getCollection('blog', ({ data }) => !data.draft),
+		getCollection('drinks', ({ data }) => !data.draft),
+	])
 
-  // Add dark mode versions
-  const darkPaths = blogEntries.map((entry) => ({
-    params: { route: `blog/${entry.id.replace('.md', '')}/dark` },
-    props: {
-      title: entry.data.title,
-      description: entry.data.description,
-      pubDate: entry.data.pubDate,
-      category: entry.data.category || 'Blog',
-      theme: 'dark',
-    },
-  }));
+	const covers: Cover[] = [
+		{ route: 'home', section: 'Journal', title: site.title, description: site.description },
+		{
+			route: 'drinks',
+			section: 'Drinks',
+			title: '酒单',
+			description: '鸡尾酒的配方、风味，以及在吧台听到的故事。',
+		},
+		{
+			route: 'guestbook',
+			section: 'Guestbook',
+			title: '留言板',
+			description: '来打个招呼吧。要是喝到特别好喝的干马天尼，记得告诉我店名。',
+		},
+		...posts.map(({ id, data }) => ({
+			route: `blog/${id}`,
+			section: data.category || 'Blog',
+			title: data.title,
+			description: data.description,
+			pubDate: data.pubDate,
+		})),
+		...drinks.map(({ id, data }) => ({
+			route: `drinks/${id}`,
+			section: 'Drinks',
+			title: data.title,
+			description: data.description,
+			pubDate: data.pubDate,
+		})),
+	]
 
-  // Add a homepage OG image
-  paths.push({
-    params: { route: 'home' },
-    props: {
-      title: site.title,
-      description: site.description,
-      pubDate: new Date(),
-      category: 'Blog',
-      theme: 'light',
-    },
-  });
+	return covers.flatMap(cover => [
+		{ params: { route: cover.route }, props: { ...cover, dark: false } },
+		{ params: { route: `${cover.route}/dark` }, props: { ...cover, dark: true } },
+	])
+}
 
-  paths.push({
-    params: { route: 'home/dark' },
-    props: {
-      title: site.title,
-      description: site.description,
-      pubDate: new Date(),
-      category: 'Blog',
-      theme: 'dark',
-    },
-  });
+// Satori needs WOFF for these fonts. Reuse the Simplified Chinese faces across covers.
+const { resolve } = createRequire(import.meta.url)
+const fonts = Promise.all(([400, 700] as const).map(async weight => ({
+	name: 'Noto Serif SC',
+	weight,
+	data: await readFile(resolve(
+		`@fontsource/noto-serif-sc/files/noto-serif-sc-chinese-simplified-${weight}-normal.woff`,
+	)),
+})))
 
-  return [...paths, ...darkPaths];
+function block(style: Record<string, string | number>, children?: Parameters<typeof satori>[0]) {
+	return { type: 'div', props: { style: { display: 'flex', ...style }, children } }
 }
 
 export const GET: APIRoute = async ({ props }) => {
-  const { title, description, category, theme } = props as {
-    title: string;
-    description: string;
-    category: string;
-    theme: 'light' | 'dark';
-    pubDate: Date;
-  };
-  const themeColors = theme === 'dark' ? colors.dark : colors.light;
+	const { route, title, description, section, pubDate, dark } = props as Cover & { dark: boolean }
+	const ink = '#192f44'
+	const paper = '#faf8f2'
+	const color = dark ? paper : ink
+	const isHome = route === 'home'
+	const { hostname, host } = new URL(site.url)
+	const address = hostname === 'localhost' || hostname === '127.0.0.1' ? (isHome ? '' : `/${route}`) : host
+	const fontSize = isHome ? 144 : title.length > 12 ? 76 : 100
+	const date = pubDate?.toISOString().slice(0, 10).replaceAll('-', ' / ')
+	const row = { alignItems: 'center', justifyContent: 'space-between' }
 
-  // Load Noto Sans fonts from public directory
-  let notoSansRegular: ArrayBuffer;
-  let notoSansBold: ArrayBuffer;
-  
-  try {
-    // Load from public/fonts directory
-    const regularBuffer = await readFile(
-      join(process.cwd(), 'public/fonts/NotoSans-Regular.ttf')
-    );
-    const boldBuffer = await readFile(
-      join(process.cwd(), 'public/fonts/NotoSans-Bold.ttf')
-    );
-    
-    notoSansRegular = regularBuffer.buffer.slice(
-      regularBuffer.byteOffset,
-      regularBuffer.byteOffset + regularBuffer.byteLength
-    ) as ArrayBuffer;
-    notoSansBold = boldBuffer.buffer.slice(
-      boldBuffer.byteOffset,
-      boldBuffer.byteOffset + boldBuffer.byteLength
-    ) as ArrayBuffer;
-  } catch (error) {
-    throw new Error('Unable to load font files');
-  }
+	const cover = block({
+		width: '100%', height: '100%', padding: '60px 80px',
+		flexDirection: 'column', justifyContent: 'space-between',
+		backgroundColor: dark ? ink : paper, color,
+		fontFamily: 'Noto Serif SC', fontSize: 26,
+	}, [
+		block({ ...row, borderBottom: `2px solid ${color}`, paddingBottom: 22 }, [
+			block({ alignItems: 'center', fontWeight: 700, letterSpacing: 4 }, [
+				block({ width: 20, height: 20, backgroundColor: '#c14a31', marginRight: 18 }),
+				section.toUpperCase(),
+			]),
+			block({ letterSpacing: 2 }, date),
+		]),
+		block({ flexDirection: 'column' }, [
+			block({ fontSize, fontWeight: 700, lineHeight: 1.25, lineClamp: 2, wordBreak: 'break-word' }, title),
+			block({ fontSize: 32, lineHeight: 1.6, lineClamp: 2, marginTop: 26 }, description),
+		]),
+		block({ ...row, borderTop: `1px solid ${color}`, paddingTop: 18 }, [
+			block({ fontSize: 32, fontWeight: 700 }, isHome ? site.author : site.title),
+			block({ letterSpacing: 1 }, address),
+		]),
+	])
 
-  // Create the SVG markup using satori (cleaner, more modern look)
-  const svg = await satori(
-    {
-      type: 'div',
-      props: {
-        style: {
-          height: '100%',
-          width: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          backgroundColor: themeColors.base,
-          padding: '64px 96px',
-          fontFamily: 'Noto Sans',
-          boxSizing: 'border-box',
-          boxShadow: '0 8px 32px 0 rgba(0,0,0,0.10)',
-          borderRadius: '32px',
-        },
-        children: [
-          // Header with category badge
-          {
-            type: 'div',
-            props: {
-              style: {
-                display: 'flex',
-                alignItems: 'center',
-                marginBottom: '36px',
-              },
-              children: [
-                {
-                  type: 'div',
-                  props: {
-                    style: {
-                      background: `linear-gradient(90deg, ${themeColors.blue}40 0%, ${themeColors.mauve}40 100%)`,
-                      color: themeColors.blue,
-                      padding: '10px 28px',
-                      borderRadius: '999px',
-                      fontSize: '22px',
-                      fontWeight: 700,
-                      border: `2px solid ${themeColors.blue}40`,
-                      letterSpacing: '0.08em',
-                      boxShadow: '0 2px 8px 0 rgba(0,0,0,0.04)',
-                      textTransform: 'uppercase',
-                    },
-                    children: category,
-                  },
-                },
-              ],
-            },
-          },
-          // Title
-          {
-            type: 'div',
-            props: {
-              style: {
-                fontSize: '68px',
-                fontWeight: 900,
-                color: themeColors.text,
-                lineHeight: 1.1,
-                marginBottom: '28px',
-                letterSpacing: '-0.03em',
-                fontFamily: 'Noto Sans',
-                textShadow: '0 2px 8px rgba(0,0,0,0.04)',
-                maxWidth: '1000px',
-                wordBreak: 'break-word',
-              },
-              children: title,
-            },
-          },
-          // Description
-          {
-            type: 'div',
-            props: {
-              style: {
-                fontSize: '30px',
-                color: themeColors.subtext,
-                lineHeight: 1.5,
-                marginBottom: 'auto',
-                fontFamily: 'Noto Sans',
-                maxWidth: '900px',
-                wordBreak: 'break-word',
-              },
-              children: description,
-            },
-          },
-          // Footer with branding
-          {
-            type: 'div',
-            props: {
-              style: {
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                paddingTop: '36px',
-                borderTop: `2.5px solid ${themeColors.surface}`,
-                marginTop: '40px',
-              },
-              children: [
-                {
-                  type: 'div',
-                  props: {
-                    style: {
-                      fontSize: '30px',
-                      fontWeight: 700,
-                      color: themeColors.text,
-                      letterSpacing: '0.04em',
-                    },
-                    children: site.title,
-                  },
-                },
-                {
-                  type: 'div',
-                  props: {
-                    style: {
-                      fontSize: '26px',
-                      color: themeColors.subtext,
-                      fontWeight: 500,
-                      letterSpacing: '0.04em',
-                    },
-                    children: new URL(site.url).host,
-                  },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      width: 1200,
-      height: 630,
-      fonts: [
-        {
-          name: 'Noto Sans',
-          data: notoSansRegular,
-          weight: 400,
-          style: 'normal',
-        },
-        {
-          name: 'Noto Sans',
-          data: notoSansBold,
-          weight: 700,
-          style: 'normal',
-        },
-      ],
-    }
-  );
-
-  // Convert SVG to PNG using sharp
-  const png = await sharp(Buffer.from(svg))
-    .png()
-    .toBuffer();
-
-  return new Response(png as unknown as BodyInit, {
-    headers: {
-      'Content-Type': 'image/png',
-      'Cache-Control': 'public, max-age=31536000, immutable',
-    },
-  });
-};
+	const svg = await satori(cover, { width: 1200, height: 630, fonts: await fonts })
+	const png = await sharp(Buffer.from(svg)).png().toBuffer()
+	return new Response(new Uint8Array(png), {
+		headers: {
+			'Content-Type': 'image/png',
+			'Cache-Control': 'public, max-age=31536000, immutable',
+		},
+	})
+}

@@ -28,8 +28,15 @@ export default defineConfig({
     },
 
     site: siteUrl,
+    devToolbar: { enabled: process.env.ASTRO_TOOLBAR !== '0' },
 
     vite: {
         plugins: [tailwindcss()],
+        server: {
+            // In a sandbox, macOS may not deliver native filesystem events.
+            watch: process.env.CHOKIDAR_USEPOLLING === 'true'
+                ? { usePolling: true, interval: 600, ignored: ['**/.pnpm-store/**'] }
+                : undefined,
+        },
     }
 });

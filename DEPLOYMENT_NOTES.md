@@ -1,6 +1,22 @@
 # Deployment Notes
 
-当前项目是静态 Astro 站点。Docker Compose 部署方式是：Node/pnpm 多阶段构建生成 `dist/`，最终 Nginx 容器只服务静态文件。
+## 发布到 huiiiisuuu.me
+
+当前线上站点由 Caddy 托管。用已配置好 SSH 的 Mac 在仓库根目录执行以下命令即可更新。
+
+```bash
+bash deploy/publish.sh
+```
+
+脚本会把当前工作区（包括尚未提交的修改）构建为 `https://huiiiisuuu.me` 的静态文件，通过 SSH 上传到 `/srv/huiiiisuuu.me/releases/` 下的新目录，解包成功后切换 `current` 软链接。动态查询接口 `/api/markdown` 不适用于静态站点，发布时已排除。日常更新无需重启 Caddy。
+
+- 主域名使用一条 `@` A 记录。其他小站可各自配置子域名和独立站点目录。
+- 服务器的 `/etc/caddy/Caddyfile` 导入 `sites-enabled/*.caddy`。博客对应的配置保存在 `deploy/huiiiisuuu.me.caddy`，由 Caddy 自动申请和续期 HTTPS 证书。
+- 回滚时，先通过 `ssh huiiiisuuu.me` 登录，进入 `/srv/huiiiisuuu.me`，用 `ls -lt releases/` 和 `readlink current` 核对版本。对选好的版本执行 `ln -s releases/<版本目录> rollback && mv -Tf rollback current`。旧版本会保留在服务器上。
+
+## Docker Compose 备选部署
+
+项目也支持通过 Node/pnpm 多阶段构建生成 `dist/`，由 Nginx 容器提供静态文件。
 
 ## 本地静态构建
 
@@ -86,14 +102,5 @@ BLOG_HTTP_PORT=80
 - `.env.example`：服务器 `.env` 模板。
 - `deploy/nginx/default.conf`：静态站点 Nginx 配置、缓存头、gzip 和 404。
 - `.dockerignore`：避免把 `node_modules/`、`dist/`、`.git/` 等本地文件打入镜像上下文。
-
-## 部署前待确认
-
-- 域名
-- HTTPS 方案
-- 反向代理方式
-- 是否要把 `BLOG_HTTP_BIND` 保持为 `127.0.0.1`
-- giscus 评论仓库是否允许目标域名访问
-- RSS、搜索、评论、统计等功能边界
 
 当前部署不引入数据库、后端、搜索、统计或自托管评论系统。

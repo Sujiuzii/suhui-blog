@@ -1,57 +1,93 @@
 ---
 import { comments } from '@/config/comments'
+import { Icon } from 'astro-icon/components'
 
 interface Props {
 	mapping?: typeof comments.mapping
 	term?: string
+	guestbook?: boolean
 }
 
-const { mapping = comments.mapping, term } = Astro.props
-const isMissing = (value?: string) => !value || value.trim().length === 0
+const { mapping = comments.mapping, term, guestbook = false } = Astro.props
 const shouldRenderGiscus =
 	comments.enabled &&
 	comments.provider === 'giscus' &&
-	!isMissing(comments.repo) &&
-	!isMissing(comments.repoId) &&
-	!isMissing(comments.categoryId)
-const resolvedTerm = term && !isMissing(term) ? term : undefined
+	[comments.repo, comments.repoId, comments.categoryId].every(value => value.trim())
+const discussionsUrl = `https://github.com/${comments.repo}/discussions`
 ---
 
-<section class="mt-16 pt-8 border-t border-border dark:border-border-dark" aria-labelledby="comments-heading">
-	<div class="space-y-6">
-		<header class="space-y-2">
-			<h2 id="comments-heading" class="text-2xl md:text-3xl font-bold">评论</h2>
-			<p class="text-secondary dark:text-secondary-dark leading-relaxed">
-				评论由 giscus 和 GitHub Discussions 提供，需要 GitHub 账号。
-			</p>
-		</header>
-
-		{shouldRenderGiscus ? (
-			<div class="card">
-				<script
-					src="https://giscus.app/client.js"
-					data-repo={comments.repo}
-					data-repo-id={comments.repoId}
-					data-category={comments.category}
-					data-category-id={comments.categoryId}
-					data-mapping={mapping}
-					data-term={resolvedTerm}
-					data-strict={comments.strict}
-					data-reactions-enabled={comments.reactionsEnabled}
-					data-emit-metadata={comments.emitMetadata}
-					data-input-position={comments.inputPosition}
-					data-theme={comments.theme}
-					data-lang={comments.lang}
-					crossorigin="anonymous"
-					async
-				></script>
+<section
+	class="mt-6 border-t border-(--line) pt-6 sm:mt-10 sm:pt-8"
+	aria-label={guestbook ? '留言' : '评论'}
+>
+	{!guestbook && <h2 class="mb-3 text-2xl font-semibold">评论</h2>}
+	{shouldRenderGiscus ? (
+		<>
+			<div class="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 text-sm text-(--muted)">
+				<p>登录 GitHub 账号后即可留言。</p>
+				<a class="text-link inline-flex items-center gap-1" href={discussionsUrl} target="_blank" rel="noopener noreferrer">
+					GitHub Discussions
+					<Icon name="mdi:arrow-top-right" size={16} aria-hidden="true" />
+				</a>
 			</div>
-		) : (
-			<div class="card">
-				<p class="text-secondary dark:text-secondary-dark leading-relaxed">
-					评论区暂时不可用。
-				</p>
-			</div>
-		)}
-	</div>
+			<noscript>请启用 JavaScript 或直接访问 GitHub Discussions。</noscript>
+			<p id="giscus-status" role="status" class="text-sm text-(--muted)"></p>
+			<div
+				class="giscus [&_iframe]:w-full"
+				data-repo={comments.repo}
+				data-repo-id={comments.repoId}
+				data-category={comments.category}
+				data-category-id={comments.categoryId}
+				data-mapping={mapping}
+				data-term={term?.trim() || undefined}
+				data-strict={comments.strict}
+				data-reactions-enabled={comments.reactionsEnabled}
+				data-emit-metadata={comments.emitMetadata}
+				data-input-position={comments.inputPosition}
+				data-theme={comments.theme}
+				data-lang={comments.lang}
+			></div>
+		</>
+	) : (
+		<p class="text-(--muted)">留言暂时关闭。</p>
+	)}
 </section>
+
+<script>
+	const mount = document.querySelector<HTMLElement>('.giscus')
+	const notice = document.getElementById('giscus-status')
+	if (mount && notice) {
+		const origin = 'https://giscus.app'
+		const client = document.createElement('script')
+		client.src = origin + '/client.js'
+		client.crossOrigin = 'anonymous'
+		client.async = true
+		Object.assign(client.dataset, mount.dataset)
+
+		// Respect an explicit giscus theme. In automatic mode, follow the blog's theme override.
+		const auto = client.dataset.theme === 'preferred_color_scheme'
+		const theme = () => document.documentElement.classList.contains('dark') ? 'dark_dimmed' : 'light'
+		const frame = () => mount.querySelector('iframe')?.contentWindow
+		if (auto) client.dataset.theme = theme()
+
+		notice.textContent = '正在加载留言…'
+		const showFallback = () => {
+			notice.textContent = '暂时没能加载留言，可以先去 GitHub Discussions 看看。'
+		}
+		const timer = window.setTimeout(showFallback, 12000)
+		client.onerror = showFallback
+		// A blocked iframe can still fire load. Wait for the widget to respond instead.
+		const onReady = (event: MessageEvent) => {
+			if (event.origin !== origin || event.source !== frame() || !event.data?.giscus) return
+			window.removeEventListener('message', onReady)
+			window.clearTimeout(timer)
+			notice.textContent = ''
+			if (!auto) return
+			const sync = () => frame()?.postMessage({ giscus: { setConfig: { theme: theme() } } }, origin)
+			if (client.dataset.theme !== theme()) sync()
+			new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+		}
+		window.addEventListener('message', onReady)
+		mount.after(client)
+	}
+</script>

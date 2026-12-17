@@ -1,134 +1,204 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content'
-import BaseLayout from '@/layouts/Layout.astro'
+import Layout from '@/layouts/Layout.astro'
+import DrinkImage from '@/components/DrinkImage.astro'
 import FormattedDate from '@/components/FormattedDate.astro'
 import { Icon } from 'astro-icon/components'
 
 export async function getStaticPaths() {
-	const drinks = await getCollection('drinks', ({ data }) => {
-		return data.draft !== true
-	})
-
-	return drinks.map((drink) => ({
+	const drinks = await getCollection('drinks', ({ data }) => !data.draft)
+	drinks.sort((a, b) => (b.data.pubDate?.valueOf() ?? 0) - (a.data.pubDate?.valueOf() ?? 0))
+	return drinks.map((drink, index) => ({
 		params: { slug: drink.id },
-		props: { drink },
+		props: { drink, next: drinks.length > 1 ? drinks[(index + 1) % drinks.length] : null },
 	}))
 }
 
-type Props = {
+interface Props {
 	drink: CollectionEntry<'drinks'>
+	next: CollectionEntry<'drinks'> | null
 }
 
-const { drink } = Astro.props
+const { drink, next } = Astro.props
+const { data } = drink
 const { Content } = await render(drink)
-const pageData = {
-	title: drink.data.title,
-	description: drink.data.description,
-	url: `drinks/${drink.id}`,
-}
 ---
 
-<BaseLayout {...pageData}>
-	<main class="app-container pt-32 pb-20">
-		<article class="max-w-4xl space-y-12">
-			<header class="space-y-6">
-				<a href="/drinks" class="inline-flex items-center gap-2 font-medium text-primary dark:text-primary-dark hover:text-accent dark:hover:text-accent-dark transition-colors">
-					<Icon name="mdi:arrow-left" class="w-5 h-5" aria-hidden="true" />
-					返回酒单
-				</a>
-				<div class="space-y-3">
-					<p class="text-lg text-secondary dark:text-secondary-dark">
-						{drink.data.location} / {drink.data.countryOrRegion}
-					</p>
-					<h1 class="text-4xl md:text-5xl lg:text-6xl font-bold">
-						{drink.data.title}
-					</h1>
-					<p class="text-xl md:text-2xl text-secondary dark:text-secondary-dark leading-relaxed">
-						{drink.data.description}
-					</p>
+<Layout title={data.title} description={data.description} url={`drinks/${drink.id}`}>
+	<main class="app-container page-shell">
+		<article>
+			<a class="back" href="/drinks"><Icon name="mdi:arrow-left" size={17} aria-hidden="true" />完整酒单</a>
+			<header>
+				<div class="art"><DrinkImage drink={data} /></div>
+				<div class="heading">
+					<p class="kicker">{data.bar} · {data.location}, {data.countryOrRegion}</p>
+					<h1 class="page-title mt-3">{data.title}{data.status === 'draft' && <small>（草稿）</small>}</h1>
+					{data.englishName && <p class="english" lang="en">{data.englishName}</p>}
+					<p class="flavor">{data.flavorNotes}</p>
+					<div class="byline">
+						{data.pubDate && <FormattedDate date={data.pubDate} />}
+						{data.baseSpirits.length > 0 && <span>基酒 · {data.baseSpirits.join(' / ')}</span>}
+					</div>
 				</div>
-				<div class="flex flex-wrap items-center gap-3 text-secondary dark:text-secondary-dark">
-					<span class="inline-flex items-center gap-2">
-						<Icon name="mdi:glass-cocktail" class="w-5 h-5 text-primary dark:text-primary-dark" aria-hidden="true" />
-						{drink.data.bar}
-					</span>
-					{drink.data.pubDate && (
-						<time datetime={drink.data.pubDate.toISOString()} class="inline-flex items-center gap-2">
-							<Icon name="mdi:calendar-month-outline" class="w-5 h-5 text-primary dark:text-primary-dark" aria-hidden="true" />
-							<FormattedDate date={drink.data.pubDate} />
-						</time>
-					)}
-					<span class="tag-pill">
-						{drink.data.status === 'draft' ? '草稿' : '记录'}
-					</span>
-				</div>
-				{drink.data.image && (
-					<img
-						src={drink.data.image}
-						alt={`${drink.data.title} 的照片`}
-						class="w-full aspect-video object-cover rounded-lg border border-border dark:border-border-dark"
-						loading="eager"
-					/>
-				)}
 			</header>
 
-			<section class="grid lg:grid-cols-2 gap-6" aria-label="酒款信息">
-				<div class="card space-y-4">
-					<h2 class="text-2xl font-bold">基酒 / 材料</h2>
-					<div class="flex flex-wrap gap-2">
-						{drink.data.baseSpirits.map((spirit) => (
-							<span class="tag-pill">{spirit}</span>
-						))}
-					</div>
-					<ul class="space-y-2 text-secondary dark:text-secondary-dark" role="list">
-						{drink.data.ingredients.map((ingredient) => (
-							<li class="flex justify-between gap-4 border-b border-border/40 dark:border-border-dark/40 pb-2">
-								<span>{ingredient.name}</span>
-								<span class="text-right">{ingredient.amount}</span>
-							</li>
-						))}
-					</ul>
+			<div class="columns">
+				<div>
+					{data.bartenderConversation.length > 0 && (
+						<blockquote aria-label="点单时的对话">
+							{data.bartenderConversation.map(line => <p>{line}</p>)}
+						</blockquote>
+					)}
+					<div class="prose"><Content /></div>
+					<div class="tags">{data.tags.map(tag => <span>#{tag}</span>)}</div>
 				</div>
-
-				<div class="card space-y-4">
-					<h2 class="text-2xl font-bold">调制方法</h2>
-					<ol class="space-y-2 text-secondary dark:text-secondary-dark list-decimal list-inside">
-						{drink.data.method.map((step) => (
-							<li>{step}</li>
-						))}
-					</ol>
-				</div>
-			</section>
-
-			<section class="card space-y-4" aria-labelledby="flavor-heading">
-				<h2 id="flavor-heading" class="text-2xl font-bold">风味记录</h2>
-				<p class="text-secondary dark:text-secondary-dark leading-relaxed">
-					{drink.data.flavorNotes}
-				</p>
-			</section>
-
-			{drink.data.bartenderConversation.length > 0 && (
-				<section class="card space-y-4" aria-labelledby="conversation-heading">
-					<h2 id="conversation-heading" class="text-2xl font-bold">和酒保的对话</h2>
-					<ul class="space-y-2" role="list">
-						{drink.data.bartenderConversation.map((line) => (
-							<li class="text-secondary dark:text-secondary-dark leading-relaxed border-l-2 border-primary/40 dark:border-primary-dark/40 pl-3">
-								{line}
-							</li>
-						))}
-					</ul>
+				<section class="recipe" aria-label="调酒配方">
+					{data.ingredients.length > 0 && (
+						<>
+							<div class="measure">
+								<h2>配方</h2>
+								<div class="servings" hidden role="group" aria-label="调制杯数">
+									{[1, 2, 3, 4].map(count => (
+										<button type="button" value={count} aria-pressed={count === 1}>{count} 杯</button>
+									))}
+								</div>
+							</div>
+							<dl aria-live="polite" aria-atomic="true">
+								{data.ingredients.map(ingredient => (
+									<div>
+										<dt>{ingredient.name}</dt>
+										<dd data-amount={ingredient.amount}>{ingredient.amount}</dd>
+									</div>
+								))}
+							</dl>
+						</>
+					)}
+					{data.method.length > 0 && (
+						<>
+							<h2>做法</h2>
+							<ol>
+								{data.method.map(step => <li>{step}</li>)}
+							</ol>
+						</>
+					)}
 				</section>
+			</div>
+			{next && (
+				<footer>
+					<a href={`/drinks/${next.id}/`}>下一杯 · {next.data.title}<Icon name="mdi:arrow-right" size={17} aria-hidden="true" /></a>
+				</footer>
 			)}
-
-			<div class="prose prose-neutral prose-lg dark:prose-invert prose-headings:font-bold prose-a:text-primary dark:prose-a:text-primary-dark prose-a:underline prose-a:decoration-2 prose-a:decoration-primary/40 dark:prose-a:decoration-primary-dark/40 prose-a:underline-offset-2 hover:prose-a:decoration-primary dark:hover:prose-a:decoration-primary-dark">
-				<Content />
-			</div>
-
-			<div class="flex flex-wrap gap-2">
-				{drink.data.tags.map((tag) => (
-					<span class="text-xs text-accent dark:text-accent-dark">#{tag}</span>
-				))}
-			</div>
 		</article>
 	</main>
-</BaseLayout>
+</Layout>
+
+<script>
+	// Scale the leading quantity or range only, leaving notes and free text intact.
+	function scale(amount: string, count: number) {
+		if (count === 1) return amount
+		const match = amount.match(/^(\d+(?:\.\d+)?)(?:\s*[-–~至]\s*(\d+(?:\.\d+)?))?(\s*(?:ml|oz|dash(?:es)?|枚|滴|克|毫升|片|个))(?=$|[\s,，(（])/i)
+		if (!match) return amount
+		const multiply = (number: string) => Math.round(Number(number) * count * 1000) / 1000
+		const [, from, to, unit] = match
+		const values = to ? `${multiply(from)}–${multiply(to)}` : String(multiply(from))
+		return values + unit.replace(/\bdash$/i, 'dashes') + amount.slice(match[0].length)
+	}
+
+	const controls = document.querySelector<HTMLElement>('.servings')
+	if (controls) {
+		const buttons = controls.querySelectorAll('button')
+		const amounts = document.querySelectorAll<HTMLElement>('[data-amount]')
+		controls.hidden = false
+		buttons.forEach(button => button.addEventListener('click', () => {
+			buttons.forEach(option => option.setAttribute('aria-pressed', String(option === button)))
+			amounts.forEach(item => {
+				item.textContent = scale(item.dataset.amount!, Number(button.value))
+			})
+		}))
+	}
+</script>
+
+<style>
+	article {
+		max-width: 60rem;
+		margin-inline: auto;
+	}
+	a { display: inline-flex; align-items: center; gap: .55rem; min-height: 2.75rem; }
+	.back { font-size: .88rem; color: var(--muted); }
+	.back:hover { color: var(--accent); }
+	header {
+		display: grid;
+		grid-template-columns: 1fr 36%;
+		gap: 8%;
+		align-items: center;
+		padding-block: 1.2rem clamp(2rem, 5vw, 3.75rem);
+	}
+	.art { grid-column: 2; grid-row: 1; height: clamp(15rem, 24vw, 18rem); }
+	.heading { grid-column: 1; grid-row: 1; }
+	h1 { margin-top: .7rem; }
+	.english {
+		color: var(--muted);
+		font: italic 450 1.7rem/1.25 var(--font-serif);
+		margin: .45rem 0 0;
+	}
+	.flavor { margin-block: 1.3rem; font-size: 1.08rem; line-height: 1.9; }
+	.byline, .tags { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; font-size: .87rem; color: var(--muted); }
+	.columns {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		border-top: 1px solid var(--line);
+		gap: clamp(2.5rem, 6vw, 5rem);
+		padding-block: clamp(2rem, 5vw, 3.5rem);
+	}
+	blockquote {
+		border-left: 2px solid var(--red);
+		padding-left: 1.3rem;
+		margin-bottom: 2rem;
+		color: var(--muted);
+		line-height: 2.1;
+	}
+	blockquote p:nth-child(even) { color: var(--ink); }
+	.tags { margin-top: 2rem; gap: .4rem .8rem; }
+	.measure { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; justify-content: space-between; }
+	h2 { font-size: 1.45rem; }
+	.servings:not([hidden]) { display: flex; }
+	button {
+		min-width: 2.75rem;
+		min-height: 2.75rem;
+		color: var(--muted);
+		font-size: .8rem;
+		border-bottom: 2px solid transparent;
+	}
+	button:hover { color: var(--accent); }
+	button[aria-pressed="true"] { color: var(--accent); border-color: var(--red); font-weight: 600; }
+	dl { margin-block: .4rem 2.4rem; font-size: .95rem; }
+	dl div {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		padding-block: .8rem;
+		border-bottom: 1px dotted var(--line);
+	}
+	dd { text-align: right; color: var(--muted); font: .88rem/1.8 var(--font-mono); flex: 0 0 auto; max-width: 55%; }
+	ol { margin-top: .9rem; padding-left: 1.35rem; list-style: decimal; }
+	li { padding-left: .3rem; margin-top: .65rem; }
+	li::marker { font-family: var(--font-mono); color: var(--accent); font-size: .87rem; }
+	footer {
+		display: flex;
+		justify-content: flex-end;
+		border-top: 1px solid var(--line);
+		padding-top: 1.25rem;
+	}
+	@media (max-width: 49rem) {
+		article { max-width: 36rem; }
+		.columns { grid-template-columns: minmax(0, 1fr); }
+		.recipe { border-top: 1px solid var(--line); padding-top: 2rem; }
+	}
+	@media (max-width: 36rem) {
+		header { grid-template-columns: 1fr; gap: 1.5rem; padding-top: .25rem; }
+		.art, .heading { grid-area: auto; }
+		.art { height: 12rem; }
+		.english { font-size: 1.4rem; }
+		.flavor { font-size: 1rem; }
+	}
+</style>

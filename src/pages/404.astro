@@ -1,28 +1,21 @@
 ---
 import BaseLayout from '@/layouts/Layout.astro'
-import { error404 } from '@/config/page';
+import { error404 } from '@/config/page'
+import { Icon } from 'astro-icon/components'
 ---
 
-<BaseLayout {...error404}>
-	<main
-		class="app-container h-[90vh] flex flex-col gap-6 justify-center items-center"
-		role="main"
-		aria-labelledby="error-heading"
-	>
-		<h1
-			id="error-heading"
-			class="text-9xl md:text-[160px] font-bold text-primary dark:text-primary-dark"
-		>
-			404
-		</h1>
-		<div class="space-y-3 text-center max-w-md">
-			<p class="text-xl font-semibold">页面没有找到</p>
-			<p class="text-secondary dark:text-secondary-dark">
-				这个链接可能已经移动，或者文章还没有写完。先回首页看看。
-			</p>
+<BaseLayout {...error404} noindex>
+	<main class="app-container page-shell">
+		<div class="mx-auto max-w-[52rem]">
+			<p class="font-serif text-[clamp(5rem,14vw,10rem)] leading-none italic text-(--accent)">404</p>
+			<h1 class="page-title mt-4">找不到这一页</h1>
+			<div class="mt-8 flex flex-wrap gap-6 border-t border-(--line) pt-6">
+				<a class="text-link inline-flex items-center gap-2" href="/">
+					<Icon name="mdi:arrow-left" size={18} aria-hidden="true" />
+					返回首页
+				</a>
+				<a class="text-link" href="/blog">查看文章</a>
+			</div>
 		</div>
-		<a class="btn-primary mt-4" href="/" aria-label="返回首页">
-			返回首页
-		</a>
 	</main>
 </BaseLayout>

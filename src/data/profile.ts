@@ -6,9 +6,8 @@ export const profile = {
 	institution: 'University of Science and Technology of China',
 	department: 'USTC NIC, Network Information Center',
 	email: 'daisyhuisu@outlook.com',
-	description:
-		'USTC NIC 成员，Arch Linux / NixOS / Nix-Darwin 使用者。白天修网络和系统，夜里给笔记、电影和酒单调一点霓虹色。',
-	heroSubtitle: '在终端和吧台之间切换：写代码、折腾系统、看书看片，也给每一杯酒留一行日志。',
+	description: 'suhui 的个人博客。写 Linux 和校园网，偶尔记几杯在合肥喝过的酒。',
+	heroSubtitle: '在中科大折腾校园网，写 Go 和 C++。\n喜欢看电影，也喜欢干马天尼里的橄榄。',
 	interests: [
 		'Arch Linux / NixOS / Nix-Darwin',
 		'Golang / C++',
@@ -27,8 +26,8 @@ export const profile = {
 	details: {
 		direction: 'Agent Security',
 		longTermProjects: 'USTC ITDR',
-		editorTerminalShell: 'neovim / vscode / tmux / zsh',
-		hardware: 'Macbook Air M4',
+		editorTerminalShell: 'Neovim / VS Code / tmux / zsh',
+		hardware: 'MacBook Air M4',
 	},
 } as const;
 
@@ -39,13 +38,13 @@ export const profileLinks = [
 		icon: 'mdi:github',
 	},
 	{
-		name: 'Email',
+		name: '邮箱',
 		url: profile.links.email,
-		icon: 'mdi:email',
+		icon: 'mdi:email-outline',
 	},
 	{
-		name: 'Douban',
+		name: '豆瓣',
 		url: profile.links.douban,
-		icon: 'mdi:book-open-page-variant',
+		icon: 'mdi:book-open-variant-outline',
 	},
 ] as const;

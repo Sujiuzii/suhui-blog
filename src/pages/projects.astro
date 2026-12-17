@@ -3,90 +3,55 @@ import BaseLayout from '@/layouts/Layout.astro'
 import { profile } from '@/data/profile'
 import { Icon } from 'astro-icon/components'
 
-const pageData = {
-	title: "Projects - suhui",
-	description: "suhui 的公开项目入口和长期关注方向。",
-	url: "home",
-}
-
 const projects = [
 	{
-		name: "Nix / dotfiles",
-		description: "围绕 Arch Linux、NixOS、Nix-Darwin 的环境管理、配置整理和可复现工作流。",
-		tech: ["Nix", "Linux", "macOS"],
+		name: profile.siteName,
+		description: '用 Astro Whisper 改的个人博客。文章和酒单都用 Markdown 写。',
 	},
 	{
-		name: "Go utilities",
-		description: "用 Go 写一些命令行工具和工程辅助脚本，优先解决自己会反复遇到的问题。",
-		tech: ["Go", "CLI", "Tools"],
+		name: 'Nix / dotfiles',
+		description: '用 Nix 管理 Linux 和 macOS 上的开发环境和配置文件。',
 	},
 	{
-		name: "C++ experiments",
-		description: "记录 C++ 语言特性、工程实践和一些小规模实验。",
-		tech: ["C++", "Programming", "Notes"],
+		name: 'Go 小工具',
+		description: '同样的几条命令敲多了，就写个小工具。',
 	},
 	{
-		name: "Network notes",
-		description: "网络、基础设施、校园网和 Agent Security 相关问题的资料整理。",
-		tech: ["Network", "Infrastructure", "Security"],
+		name: 'C++ 实验',
+		description: '写几个小程序试试 C++ 的语言特性，记下编译时遇到的问题。',
+	},
+	{
+		name: '网络笔记',
+		description: '校园网维护记录，以及网络基础设施和 Agent Security 的资料。',
 	},
 ]
 ---
 
-<BaseLayout {...pageData}>
-	<main class="app-container pt-32 pb-20">
-		<div class="space-y-16">
-			<header class="space-y-6">
-				<h1 class="text-4xl md:text-5xl lg:text-6xl font-bold">
-					Projects
-				</h1>
-				<p class="text-xl md:text-2xl text-secondary dark:text-secondary-dark max-w-3xl leading-relaxed">
-					这里只放公开且能说明清楚的入口。未公开、未整理或不适合单独展示的工作，会先留在文章和笔记里。
-				</p>
+<BaseLayout title="项目" description="我的个人博客、系统配置、命令行工具和实验笔记。">
+	<main class="app-container page-shell">
+		<div class="mx-auto max-w-[52rem]">
+			<header class="flex flex-wrap items-end justify-between gap-4">
+				<div>
+					<p class="kicker" lang="en">Projects</p>
+					<h1 class="page-title mt-2">项目</h1>
+				</div>
+				<a class="text-link inline-flex items-center gap-1 py-2" href={profile.links.github} target="_blank" rel="noopener noreferrer">
+					GitHub
+					<Icon name="mdi:arrow-top-right" size={16} aria-hidden="true" />
+				</a>
 			</header>
 
-			<section class="space-y-6">
-				<h2 class="text-3xl font-bold">关注方向</h2>
-				<div class="grid md:grid-cols-2 gap-6">
-					{projects.map((project) => (
-						<article class="card group">
-							<div class="space-y-4">
-								<div class="space-y-3">
-									<div class="flex items-start justify-between gap-3">
-										<h3 class="text-2xl font-bold group-hover:text-primary dark:group-hover:text-primary-dark transition-colors">
-											{project.name}
-										</h3>
-									</div>
-									<p class="text-secondary dark:text-secondary-dark leading-relaxed">
-										{project.description}
-									</p>
-								</div>
-
-								<div class="flex flex-wrap gap-2">
-									{project.tech.map((tech) => (
-										<span class="tag-pill">
-											{tech}
-										</span>
-									))}
-								</div>
-							</div>
-						</article>
-					))}
-				</div>
-			</section>
-
-			<section class="pt-12 border-t border-border dark:border-border-dark">
-				<div class="space-y-4 max-w-2xl">
-					<h2 class="text-2xl md:text-3xl font-bold">查看更多</h2>
-					<p class="text-secondary dark:text-secondary-dark">
-						公开代码和可访问项目会优先放在 GitHub；更细碎的过程记录会写进博客。
-					</p>
-					<a href={profile.links.github} target="_blank" rel="noopener noreferrer" class="btn-primary inline-flex">
-						<Icon name="mdi:github" class="w-5 h-5" aria-hidden="true" />
-						<span>GitHub</span>
-					</a>
-				</div>
-			</section>
+			<ol class="mt-6 border-t border-(--line) sm:mt-10" role="list">
+				{projects.map(({ name, description }, index) => (
+					<li class="grid grid-cols-[2rem_1fr] items-baseline gap-y-2 border-b border-(--line) py-6 sm:grid-cols-[3rem_30%_1fr] sm:py-7">
+						<span class="font-mono text-xs text-(--accent)" aria-hidden="true">
+							{String(index + 1).padStart(2, '0')}
+						</span>
+						<h2 class="pr-3 text-xl">{name}</h2>
+						<p class="col-start-2 leading-relaxed text-(--muted) sm:col-start-3">{description}</p>
+					</li>
+				))}
+			</ol>
 		</div>
 	</main>
 </BaseLayout>

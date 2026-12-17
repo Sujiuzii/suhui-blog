@@ -12,38 +12,14 @@ export const site: Site = {
 };
 
 export const WebsiteLinks = [
-	{
-		name: '首页',
-		url: '/',
-	},
-	{
-		name: '文章',
-		url: '/blog',
-	},
-	{
-		name: '项目',
-		url: '/projects',
-	},
-	{
-		name: 'Uses',
-		url: '/uses',
-	},
-	{
-		name: '酒单',
-		url: '/drinks',
-	},
-	{
-		name: '友链',
-		url: '/friends',
-	},
-	{
-		name: '留言板',
-		url: '/guestbook',
-	},
-	{
-		name: '关于',
-		url: '/about',
-	},
-]
+	{ name: '首页', url: '/' },
+	{ name: '文章', url: '/blog' },
+	{ name: '酒单', url: '/drinks' },
+	{ name: '项目', url: '/projects' },
+	{ name: '工具', url: '/uses' },
+	{ name: '友链', url: '/friends' },
+	{ name: '留言板', url: '/guestbook' },
+	{ name: '关于', url: '/about' },
+];
 
 export const SocialLinks = profileLinks;

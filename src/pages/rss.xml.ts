@@ -4,7 +4,7 @@ import { site } from '@/config/site';
 import type { APIContext } from 'astro';
 
 export async function GET(context: APIContext) {
-	const blog = await getCollection('blog', ({ data }) => data.draft !== true);
+	const blog = await getCollection('blog', ({ data }) => !data.draft && !data.pending);
 	
 	// Sort posts by date, newest first
 	const sortedPosts = blog.sort(

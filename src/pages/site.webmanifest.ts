@@ -7,8 +7,8 @@ const manifest = {
   description: site.description,
   start_url: '/',
   display: 'standalone',
-  background_color: '#eff1f5',
-  theme_color: '#1e66f5',
+  background_color: '#faf8f2',
+  theme_color: '#192f44',
   icons: [
     {
       src: '/icon-192x192.png',

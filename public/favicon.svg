@@ -1,43 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
-  <rect width="500" height="500" rx="48" fill="#1e1e2e" />
-
-  <g transform="translate(0, -20)">
-    <path d="M 160 160 L 250 260 L 340 160"
-          stroke="#89b4fa"
-          stroke-width="12"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          fill="none" />
-
-    <path d="M 250 260 L 250 350"
-          stroke="#89b4fa"
-          stroke-width="12"
-          stroke-linecap="round" />
-
-    <path d="M 190 350 L 310 350"
-          stroke="#89b4fa"
-          stroke-width="12"
-          stroke-linecap="round" />
-
-    <path d="M 220 185 L 235 200 L 220 215"
-          stroke="#cba6f7"
-          stroke-width="8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          fill="none" />
-
-    <path d="M 245 215 L 275 215"
-          stroke="#cba6f7"
-          stroke-width="8"
-          stroke-linecap="round" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <rect width="48" height="48" rx="10" fill="#faf8f2"/>
+  <g transform="translate(2 3)" fill="#192f44">
+    <circle cx="29" cy="13" r="11" fill="#df4c2c"/>
+    <path d="M9 4 14 9Q16 8 20 9L25 4 24 13Q25 18 21 20C25 25 27 26 26 34Q26 37 24 38H9Q6 37 7 32Q7 26 12 20Q8 17 9 12Z"/>
+    <path d="M21 36C30 40 37 37 37 33C37 29 31 31 32 27" fill="none" stroke="#192f44" stroke-width="3.5" stroke-linecap="round"/>
   </g>
-
-  <text x="250" y="430"
-        font-family="ui-monospace, 'SF Mono', 'Cascadia Code', 'Fira Code', 'Courier New', monospace"
-        font-size="42"
-        font-weight="bold"
-        text-anchor="middle"
-        letter-spacing="1">
-    <tspan fill="#89b4fa">suhui</tspan><tspan fill="#cba6f7">.log</tspan>
-  </text>
 </svg>

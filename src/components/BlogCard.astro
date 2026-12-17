@@ -1,88 +1,61 @@
 ---
-import { site } from '@/config/site'
-import FormattedDate from '@/components/FormattedDate.astro'
-import type { ImageMetadata } from 'astro'
-import { Image } from 'astro:assets'
+import type { CollectionEntry } from 'astro:content'
 import { Icon } from 'astro-icon/components'
 
-const { post } = Astro.props
+interface Props {
+	post: CollectionEntry<'blog'>
+	compact?: boolean
+}
 
-const blogImages = import.meta.glob<{ default: ImageMetadata }>(
-	'/src/assets/posts/**/*.{jpeg,jpg,png,gif}'
-)
-
-const coverImagePath = `/src/assets/posts/${post.slug}-cover.jpg`
-
-// Create URL-friendly slugs for category and tags
-const categorySlug = post.data.category?.toLowerCase().replace(/\s+/g, '-') || 'uncategorized'
-const firstTag = post.data.tags?.[0]
-const firstTagSlug = firstTag?.toLowerCase().replace(/\s+/g, '-')
+const { post, compact = false } = Astro.props
+const { title, description, category, pubDate, pending } = post.data
+const date = pubDate.toISOString().slice(0, 10)
+const Heading = compact ? 'h3' : 'h2'
 ---
 
-<article class="h-full group">
-	<a
-		href={`/blog/${post.id}/`}
-		class="flex flex-col gap-3 h-full"
-		aria-label={`阅读文章：${post.data.title}`}
-	>
-		{
-			blogImages[coverImagePath] && (
-				<div class="relative overflow-hidden rounded-lg">
-					<Image
-						src={blogImages[coverImagePath]()}
-						alt={`${post.data.title} 的封面图`}
-						class="object-cover aspect-video"
-					/>
-				</div>
-			)
-		}
-		<div class="flex flex-col gap-2 flex-1">
-			{post.data.category && (
-				<div class="flex items-center gap-2">
-					<span class="px-3 py-1 text-xs rounded-full bg-primary/10 dark:bg-primary-dark/10 text-primary dark:text-primary-dark border border-primary/20 dark:border-primary-dark/20">
-						{post.data.category}
-					</span>
-				</div>
-			)}
-
-			<h3
-				class="text-xl font-semibold group-hover:text-primary dark:group-hover:text-primary-dark transition-colors duration-150 line-clamp-2"
-			>
-				{post.data.title}
-			</h3>
-			<p class="line-clamp-2 text-subtext-1 dark:text-subtext-1-dark leading-relaxed text-sm">
-				{post.data.description}
-			</p>
-
-			{post.data.tags && post.data.tags.length > 0 && (
-				<div class="flex items-center gap-2 flex-wrap">
-					{post.data.tags.slice(0, 2).map((tag: string) => (
-						<span class="text-xs text-accent dark:text-accent-dark">
-							#{tag}
-						</span>
-					))}
-					{post.data.tags.length > 2 && (
-						<span class="text-xs text-secondary dark:text-secondary-dark">
-							+{post.data.tags.length - 2}
-						</span>
-					)}
-				</div>
-			)}
-
-			<div class="flex items-center gap-3 mt-auto text-xs text-subtext-1 dark:text-subtext-1-dark">
-				<time datetime={post.data.pubDate.toISOString()}>
-					<FormattedDate date={post.data.pubDate} />
-				</time>
-				{post.data.readingTime && (
-					<>
-						<span aria-hidden="true">•</span>
-						<span class="flex items-center gap-1">
-							<Icon name="mdi:clock-outline" class="w-3.5 h-3.5" aria-hidden="true" />
-							{post.data.readingTime}
-						</span>
-					</>
-				)}
-			</div>
+<article class:list={{ compact }}>
+	<a href={`/blog/${post.id}/`}>
+		<time datetime={date}>{date.replaceAll('-', '.')}</time>
+		<div class="summary">
+			<Heading>{title}</Heading>
+			{!compact && <p>{description}</p>}
+		</div>
+		<div class="meta">
+			{pending ? <span class="pending">在写</span> : <span lang="en">{category}</span>}
+			<Icon name="mdi:arrow-top-right" size={17} aria-hidden="true" />
 		</div>
 	</a>
 </article>
+
+<style>
+	article { border-bottom: 1px solid var(--line); container-type: inline-size; }
+	a {
+		display: grid;
+		align-items: center;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		gap: clamp(.75rem, 3.5cqi, 2rem);
+		padding-block: 1.8rem;
+	}
+	.compact a { padding-block: 1.6rem; }
+	time, .meta { color: var(--muted); font-size: .8125rem; }
+	time { font-family: var(--font-mono); white-space: nowrap; }
+	h2 { font-size: 1.45rem; }
+	h3 { font-size: clamp(1.12rem, 3.35cqi, 1.33rem); }
+	p { margin-top: .4rem; color: var(--muted); font-size: .94rem; }
+	.meta { display: flex; align-items: center; gap: 1rem; }
+	.pending { font-size: .78rem; }
+	a:hover .meta { color: var(--accent); }
+	a:hover :global(svg) { transform: translate(2px, -2px); }
+	@container (max-width: 25rem) {
+		a, .compact a {
+			grid-template-columns: minmax(0, 1fr) auto;
+			row-gap: .35rem;
+			padding-block: 1.18rem;
+		}
+		.summary { grid-column: 1 / -1; grid-row: 2; }
+		.meta { gap: .5rem; }
+		time, .meta { font-size: .77rem; }
+		h2 { font-size: 1.26rem; }
+		h3 { font-size: 1.2rem; }
+	}
+</style>

@@ -47,6 +47,7 @@ export async function GET() {
           title: post.data.title,
           description: post.data.description,
           url: `${site.url}/blog/${post.id.replace('.md', '')}/`,
+          pending: post.data.pending,
           published: post.data.pubDate.toISOString(),
           updated: post.data.updatedDate?.toISOString() || post.data.pubDate.toISOString(),
           category: post.data.category,

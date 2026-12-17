@@ -1,11 +1,13 @@
 ---
 title: '血腥玛丽'
-description: '番茄、伏特加、香料和一点辣度组成的咸鲜长饮，像一杯可以启动清晨的系统修复脚本。'
+englishName: 'Bloody Mary'
+description: '“尝起来像海底捞的番茄汤 + 辣汤。”'
 pubDate: '2026-05-01'
 bar: 'NASA'
 location: 'Hefei'
 countryOrRegion: 'China'
-image: ''
+image: '/images/bloody-mary.webp'
+illustration: true
 baseSpirits:
   - 'Vodka'
 ingredients:
@@ -23,9 +25,9 @@ ingredients:
     amount: '少量'
 method:
   - '把所有材料加入装有冰块的摇壶或调酒杯。'
-  - '轻轻 roll 或短暂摇和，避免番茄汁起太多泡。'
-  - '倒入 Highball 杯，按喜好用芹菜、柠檬角或橄榄装饰。'
-flavorNotes: '咸鲜、番茄、柠檬酸、黑胡椒和辣椒的热感在同一个杯子里排队。伏特加不抢戏，更像给整杯酒加了一层冷光。'
+  - '在两只杯子之间轻轻来回倒，或短暂摇匀，以免番茄汁起太多泡。'
+  - '倒入高球杯，按喜好用芹菜、柠檬角或橄榄装饰。'
+flavorNotes: '番茄汁的咸鲜里有一点柠檬酸。黑胡椒和辣椒的辣味要晚一些才上来。'
 bartenderConversation:
   - '来杯辣的'
   - '血腥玛丽吧'

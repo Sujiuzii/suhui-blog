@@ -9,146 +9,96 @@ interface Props {
 	baseUrl?: string
 }
 
-const { 
-	currentPage, 
-	totalPages, 
-	prevUrl, 
-	nextUrl,
-	baseUrl = '/blog'
-} = Astro.props
+const { currentPage, totalPages, prevUrl, nextUrl, baseUrl = '/blog' } = Astro.props
 
-// Generate smart page numbers with ellipsis logic
-type PageNumber = {
-	number: number
-	type: 'page' | 'ellipsis-start' | 'ellipsis-end' | 'hidden'
-}
-
-const pageNumbers: PageNumber[] = []
-
-if (totalPages <= 7) {
-	// Show all pages if 7 or fewer
-	for (let i = 1; i <= totalPages; i++) {
-		pageNumbers.push({ number: i, type: 'page' })
+const pages: (number | null)[] = []
+for (let i = 1; i <= totalPages; i++) {
+	if (totalPages <= 7 || i === 1 || i === totalPages || Math.abs(currentPage - i) <= 1) {
+		pages.push(i)
+	} else if (pages.at(-1) !== null) {
+		pages.push(null)
 	}
-} else {
-	// Always show first page
-	pageNumbers.push({ number: 1, type: 'page' })
-	
-	// Determine which pages to show around current page
-	const showPages: number[] = []
-	
-	// Show pages around current page (current ± 1)
-	for (let i = Math.max(2, currentPage - 1); i <= Math.min(totalPages - 1, currentPage + 1); i++) {
-		showPages.push(i)
-	}
-	
-	// Add ellipsis after first page if needed
-	if (showPages[0] > 2) {
-		pageNumbers.push({ number: 0, type: 'ellipsis-start' })
-	}
-	
-	// Add the pages around current
-	showPages.forEach(num => {
-		pageNumbers.push({ number: num, type: 'page' })
-	})
-	
-	// Add ellipsis before last page if needed
-	if (showPages[showPages.length - 1] < totalPages - 1) {
-		pageNumbers.push({ number: 0, type: 'ellipsis-end' })
-	}
-	
-	// Always show last page
-	pageNumbers.push({ number: totalPages, type: 'page' })
-}
-
-// Generate URL for a given page number
-const getPageUrl = (pageNum: number): string => {
-	if (pageNum === 1) {
-		return baseUrl
-	}
-	return `${baseUrl}/${pageNum}`
 }
 ---
 
 {totalPages > 1 && (
-	<nav 
-		class="flex items-center justify-center gap-2 mt-12" 
-		aria-label="博客分页"
-	>
-		{prevUrl ? (
-			<a
-				href={prevUrl}
-				class="btn-secondary rounded-xl px-4 py-2 flex items-center gap-2"
-				aria-label="上一页"
-			>
-				<Icon name="mdi:chevron-left" class="w-5 h-5" aria-hidden="true" />
-				<span class="hidden sm:inline">上一页</span>
+	<nav aria-label="文章分页">
+		{prevUrl && (
+			<a href={prevUrl} rel="prev">
+				<Icon name="mdi:arrow-left" size={16} aria-hidden="true" />
+				上一页
 			</a>
-		) : (
-			<button
-				disabled
-				class="btn-secondary rounded-xl px-4 py-2 flex items-center gap-2 opacity-50 cursor-not-allowed"
-				aria-label="上一页不可用"
-				aria-disabled="true"
-			>
-				<Icon name="mdi:chevron-left" class="w-5 h-5" aria-hidden="true" />
-				<span class="hidden sm:inline">上一页</span>
-			</button>
 		)}
-
-		<div class="flex items-center gap-1" role="list">
-			{pageNumbers.map((pageNum) => {
-				if (pageNum.type === 'ellipsis-start' || pageNum.type === 'ellipsis-end') {
-					return (
-						<span class="px-2 text-secondary dark:text-secondary-dark" aria-hidden="true">
-							…
-						</span>
-					)
-				}
-				
-				if (pageNum.number === currentPage) {
-					return (
-						<span
-							class="px-4 py-2 rounded-xl bg-primary dark:bg-primary-dark text-white font-semibold"
-							aria-current="page"
-							aria-label={`第 ${pageNum.number} 页，当前页`}
-						>
-							{pageNum.number}
-						</span>
-					)
-				}
-				
-				return (
-					<a
-						href={getPageUrl(pageNum.number)}
-						class="px-4 py-2 rounded-xl hover:bg-surface-2 dark:hover:bg-surface-2-dark transition-colors"
-						aria-label={`前往第 ${pageNum.number} 页`}
-					>
-						{pageNum.number}
-					</a>
-				)
-			})}
+		<div class="numbers">
+			{pages.map(page => page ? (
+				<a
+					href={page === 1 ? baseUrl : `${baseUrl}/${page}`}
+					aria-label={`第 ${page} 页`}
+					aria-current={currentPage === page ? 'page' : undefined}
+				>
+					{page}
+				</a>
+			) : <span aria-hidden="true">…</span>)}
 		</div>
-
-		{nextUrl ? (
-			<a
-				href={nextUrl}
-				class="btn-secondary rounded-xl px-4 py-2 flex items-center gap-2"
-				aria-label="下一页"
-			>
-				<span class="hidden sm:inline">下一页</span>
-				<Icon name="mdi:chevron-right" class="w-5 h-5" aria-hidden="true" />
+		<span class="counter" aria-current="page">{currentPage} / {totalPages}</span>
+		{nextUrl && (
+			<a href={nextUrl} rel="next">
+				下一页
+				<Icon name="mdi:arrow-right" size={16} aria-hidden="true" />
 			</a>
-		) : (
-			<button
-				disabled
-				class="btn-secondary rounded-xl px-4 py-2 flex items-center gap-2 opacity-50 cursor-not-allowed"
-				aria-label="下一页不可用"
-				aria-disabled="true"
-			>
-				<span class="hidden sm:inline">下一页</span>
-				<Icon name="mdi:chevron-right" class="w-5 h-5" aria-hidden="true" />
-			</button>
 		)}
 	</nav>
 )}
+
+<style>
+	nav {
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		align-items: center;
+		margin-top: 2rem;
+		font-size: 0.875rem;
+	}
+
+	a {
+		display: inline-flex;
+		justify-content: center;
+		align-items: center;
+		gap: 0.375rem;
+		min-width: 2.5rem;
+		min-height: 2.75rem;
+	}
+
+	a[rel="prev"] {
+		justify-self: start;
+	}
+
+	a[rel="next"] {
+		justify-self: end;
+	}
+
+	a:hover, a[aria-current] {
+		color: var(--accent);
+		text-decoration: underline;
+		text-underline-offset: 0.35rem;
+	}
+
+	.numbers, .counter {
+		grid-column: 2;
+		font-family: var(--font-mono);
+		color: var(--muted);
+	}
+
+	.numbers {
+		display: flex;
+		align-items: center;
+	}
+
+	.counter {
+		display: none;
+	}
+
+	@media (max-width: 38rem) {
+		.numbers { display: none; }
+		.counter { display: block; }
+	}
+</style>

@@ -1,30 +1,55 @@
 ---
-import BaseLayout from '@/layouts/Layout.astro'
+import Layout from '@/layouts/Layout.astro'
 import DrinkList from '@/components/DrinkList.astro'
-
-const pageData = {
-	title: '酒单',
-	description: '记录在世界各地酒吧喝到的有趣的酒、调制方法、酒吧故事和与酒保的对话。',
-	url: 'drinks',
-}
+import { Icon } from 'astro-icon/components'
 ---
 
-<BaseLayout {...pageData}>
-	<main class="app-container pt-32 pb-20">
-		<div class="space-y-12">
-			<header class="space-y-6">
-				<h1 class="text-4xl md:text-5xl lg:text-6xl font-bold">
-					酒单
-				</h1>
-				<p class="text-xl md:text-2xl text-secondary dark:text-secondary-dark max-w-3xl leading-relaxed">
-					这里会记录我在世界各地酒吧喝到的有趣的酒：配方、调制方法、酒吧故事，以及和酒保的有趣对话。
-				</p>
-				<p class="text-secondary dark:text-secondary-dark max-w-3xl leading-relaxed">
-					每杯酒都是一篇 Markdown，配方、风味和故事会一起保存。
-				</p>
-			</header>
-
-			<DrinkList />
-		</div>
+<Layout title="酒单" description="喝过的鸡尾酒，点单时的几句闲聊，还有配方。" url="drinks">
+	<main class="app-container page-shell">
+		<header>
+			<div>
+				<p class="kicker" lang="en">Bar notes</p>
+				<h1 class="page-title mt-2">酒单</h1>
+			</div>
+			<button type="button" hidden>
+				<Icon name="mdi:dice-5-outline" size={20} aria-hidden="true" />
+				随便来一杯
+			</button>
+		</header>
+		<DrinkList />
 	</main>
-</BaseLayout>
+</Layout>
+
+<script>
+	const choices = document.querySelectorAll<HTMLAnchorElement>('main .drinks a')
+	const randomDrink = document.querySelector<HTMLButtonElement>('main header button')!
+	if (choices.length > 1) {
+		randomDrink.hidden = false
+		randomDrink.addEventListener('click', () => {
+			choices[Math.floor(Math.random() * choices.length)].click()
+		})
+	}
+</script>
+
+<style>
+	header {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 1rem;
+		flex-wrap: wrap;
+		margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
+	}
+	button:not([hidden]) {
+		display: inline-flex;
+		gap: .55rem;
+		align-items: center;
+		border: 1px solid var(--line);
+		border-radius: 4px;
+		font-size: .92rem;
+		padding: .57rem .9rem;
+	}
+	button:hover { border-color: currentColor; }
+	button :global(svg) { color: var(--accent); transition: transform .3s; }
+	button:hover :global(svg) { transform: rotate(45deg); }
+</style>

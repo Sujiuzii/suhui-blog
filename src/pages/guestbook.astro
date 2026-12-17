@@ -1,27 +1,17 @@
 ---
 import BaseLayout from '@/layouts/Layout.astro'
 import GiscusComments from '@/components/GiscusComments.astro'
-
-const pageData = {
-	title: '留言板',
-	description: '这里可以随便留下一些想说的话：关于文章、系统、网络、书影音，或者只是打个招呼。',
-	url: 'guestbook',
-}
 ---
 
-<BaseLayout {...pageData}>
-	<main class="app-container pt-32 pb-20">
-		<div class="space-y-12">
-			<header class="space-y-6">
-				<h1 class="text-4xl md:text-5xl lg:text-6xl font-bold">
-					留言板
-				</h1>
-				<p class="text-xl md:text-2xl text-secondary dark:text-secondary-dark max-w-3xl leading-relaxed">
-					这里可以随便留下一些想说的话：关于文章、系统、网络、书影音，或者只是打个招呼。
-				</p>
+<BaseLayout url="guestbook" title="留言板" description="给 suhui 留言。">
+	<main class="app-container page-shell">
+		<div class="mx-auto max-w-[44rem]">
+			<header>
+				<p class="kicker" lang="en">Guestbook</p>
+				<h1 class="page-title mt-2">留言板</h1>
+				<p class="mt-5">来打个招呼吧。要是喝到特别好喝的干马天尼，记得告诉我店名。</p>
 			</header>
-
-			<GiscusComments mapping="pathname" />
+			<GiscusComments mapping="pathname" guestbook />
 		</div>
 	</main>
 </BaseLayout>

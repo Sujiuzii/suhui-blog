@@ -1,0 +1,24 @@
+---
+import { Icon } from 'astro-icon/components'
+import type { CollectionEntry } from 'astro:content'
+
+interface Props { drink: CollectionEntry<'drinks'>['data'] }
+const { drink } = Astro.props
+---
+
+{drink.image ? (
+	<img
+		class:list={{ print: drink.illustration }}
+		src={drink.image}
+		alt={drink.title + (drink.illustration ? '的插画' : '的照片')}
+		loading="lazy"
+	/>
+) : (
+	<div class="empty"><Icon name="mdi:glass-cocktail" size={72} aria-hidden="true" /></div>
+)}
+
+<style>
+	img, .empty { width: 100%; height: 100%; object-fit: contain; }
+	.empty { display: grid; place-items: center; color: var(--muted); }
+	img:not(.print) { object-fit: cover; border-radius: 3px; }
+</style>

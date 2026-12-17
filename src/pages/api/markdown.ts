@@ -10,7 +10,7 @@ export async function GET({ request }: APIContext) {
     return new Response('Missing slug parameter', { status: 400 });
   }
 
-  const blog = await getCollection('blog', ({ data }) => data.draft !== true);
+  const blog = await getCollection('blog', ({ data }) => !data.draft && !data.pending);
   const post = blog.find(p => p.id.replace('.md', '') === slug);
 
   if (!post) {

@@ -1,15 +1,16 @@
+import { profile } from "@/data/profile";
 import type { PageProps } from "@/types";
 
 export const home: PageProps = {
-    title: "suhui.log",
-    description: "在终端和吧台之间写代码、折腾系统，也记录书影音和酒单。",
+    title: profile.siteName,
+    description: profile.description,
     url: "home",
 };
 
 
 export const about: PageProps = {
     title: "关于 suhui",
-    description: "关于 suhui、USTC NIC、Linux / Nix、Go / C++、书影音和酒单记录。",
+    description: "我在中科大网络信息中心做什么，以及怎么联系我。",
     url: "home",
 };
 
@@ -20,7 +21,7 @@ export const error404: PageProps = {
 };
 
 export const blog: PageProps = {
-    title: "Blog",
+    title: "文章",
     description: "系统、编程、网络与书影音相关的个人笔记。",
     url: "home",
 };
